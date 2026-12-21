@@ -73,7 +73,7 @@ def _lock(path: Path) -> Iterator[None]:
             fh.close()
 
 
-def _last_stale(path: Path) -> int:
+def _last_stale(path: Path, phase: str) -> int:
     """Read the most recent stale_count from the append-only ledger (0 if none)."""
     if not path.is_file():
         return 0
@@ -84,7 +84,8 @@ def _last_stale(path: Path) -> int:
             if not line:
                 continue
             try:
-                last = int(json.loads(line).get("stale_count", last))
+                event = json.loads(line)
+                last = int(event.get("stale_count", last)) if event.get("phase", phase) == phase else 0
             except (json.JSONDecodeError, ValueError, TypeError):
                 continue  # tolerate a partial/garbled line, keep the last good count
     except OSError:
@@ -100,6 +101,17 @@ def pivot_for(stale_count: int) -> str:
     return "none"
 
 
+def recovery_action(stale_count: int) -> str:
+    """Use the existing two/four-round budget, with one independent review in between."""
+    if stale_count >= ESCALATE_HUMAN_AT:
+        return "stop"
+    if stale_count == PIVOT_STRUCTURAL_AT + 1:
+        return "fresh_review"
+    if stale_count == PIVOT_STRUCTURAL_AT:
+        return "fresh_executor"
+    return "continue"
+
+
 def note(root: str, run_id: str, phase: str, new_findings: int,
          direction: Optional[str] = None) -> dict:
     """Record one iteration; return {stale_count, pivot}. Append-only; never blocks work."""
@@ -108,15 +120,15 @@ def note(root: str, run_id: str, phase: str, new_findings: int,
         raise ValueError(f"new_findings must be >= 0, got {new_findings}")
     path = _log_path(root, run_id)
     with _lock(path):
-        stale_count = 0 if new_findings > 0 else _last_stale(path) + 1
+        stale_count = 0 if new_findings > 0 else _last_stale(path, phase) + 1
         pivot = pivot_for(stale_count)
         rec = {"ts": _now(), "phase": phase, "new_findings": new_findings,
-               "stale_count": stale_count, "pivot": pivot}
+               "stale_count": stale_count, "pivot": pivot, "action": recovery_action(stale_count)}
         if direction is not None:
             rec["direction"] = direction
         with open(path, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-    return {"stale_count": stale_count, "pivot": pivot}
+    return {key: rec[key] for key in ("stale_count", "pivot", "action")}
 
 
 def show(root: str, run_id: str) -> str:

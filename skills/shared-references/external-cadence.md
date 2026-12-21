@@ -231,11 +231,9 @@ tuning of the same frame.
   Consecutive zero-finding iterations accumulate a `stale_count` in
   `.aris/runs/<run_id>.iterations.jsonl` — a sidecar that does **not** touch run_state's
   done/accepted state.
-- **Forced pivot ladder** (the heartbeat reads the returned `pivot`):
-  - `stale_count >= 2` → **pivot structure, not tactics**: change a structural constraint
-    (frame / objective / data / representation), not a tactical parameter, and pick a
-    direction that differs from every one already tried.
-  - `stale_count >= 4` → **escalate to a human** (flag for attention; stop nudging blindly).
+- **Experiment stalls** use the returned `action` below. For other phases use
+  `pivot=structural` at `stale_count >= 2` and escalate to a human
+  (`pivot=human`) at `stale_count >= 4`.
 - **Direction diversity.** Before a re-generation, read the tried directions (research-wiki
   Failed Ideas + the iteration ledger) and reject a candidate too close to one already tried.
 
@@ -244,6 +242,30 @@ quality* ("keep going / change direction," never "good enough"; quality stays wi
 cross-model jury, acceptance-gate.md). Why structure over tactics: when a task stalls
 repeatedly inside one frame, the decisive gain comes from correcting the frame itself, not
 from tuning parameters harder within it.
+
+## Experiment stalls
+
+Count completed experiment batches, never polls, queued jobs or the individual
+members of one parallel batch. Use the tree's handoff when present. Outside
+tree search, run `iteration_log.py note` once per completed experiment round
+under the same run and phase. Count only measurable progress or new evidence
+that resolves a question. Record the action alongside the result on disk.
+
+1. At two consecutive misses (`fresh_executor`), commit the best code and
+   save the evaluation pin, original objective, factual results and log paths,
+   open jobs, constraints and remaining budget. The host must start a clean
+   worker with only this handoff. In Codex use a new agent with
+   `fork_turns: "none"`, in Claude Code a new task without resume. Never
+   forward the transcript, a compacted summary or judgments of exhaustion.
+2. If the next batch also stalls (`fresh_review`), use a new first call on the
+   selected cross-family [review route](reviewer-backends.md). Ask it to read
+   the complete core implementation at the saved revision, the metric and
+   failure cases, and propose one structural alternative and a decisive test.
+   Pass the response to the clean executor. Preserve the normal review thread.
+3. At four misses (`stop`) stop allocating attempts and surface the evidence.
+   Stop sooner if the budget expires. A real improvement resets the streak.
+   If a required host launch or review is unavailable, retain the pending
+   handoff and report the blocker. Never reset the budget or interrupt a job.
 
 ## Let a broken attempt restart, not just patch
 

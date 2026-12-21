@@ -286,6 +286,13 @@ def _require_trial_receipt(root: Path, edge: dict) -> None:
     if hashlib.sha256(raw).hexdigest() != receipt_digest:
         raise ValueError(f"receipt content hash differs for trial {trial_id}")
     fields = _score_receipt_fields(raw, record["contract_sha256"])
+    if edge["to"].startswith("claim:"):
+        target = _load_paper_frontmatter(_claim_page(root, edge["to"])).get("record_revision")
+        if target and (fields.get("candidate") != target or
+                       (edge["type"] == "supports" and fields.get("record_status") != "confirmed")):
+            raise ValueError("record claims need the paired comparison of the exact candidate")
+    if fields.get("record_status") in ("confirmed", "unconfirmed"):
+        _check_repeat_evidence(receipt, record.get("revision"))
     if any(record.get(key) != value for key, value in fields.items()):
         raise ValueError(f"receipt fields differ from trial {trial_id}")
 
@@ -1130,7 +1137,7 @@ def _claim_slugify(name: str, slug: str = "") -> str:
 
 def _render_claim_page(slug: str, name: str, description: str, threshold: int,
                        provenance: str, statement: str, scope: str,
-                       evidence: str, tags: list[str]) -> str:
+                       evidence: str, tags: list[str], record_revision: str | None = None) -> str:
     """Render a claims/<slug>.md page following the research-wiki schema.
 
     The page stores the statement, provenance and stopping rule. The index
@@ -1143,6 +1150,8 @@ def _render_claim_page(slug: str, name: str, description: str, threshold: int,
     lines.append(f"description: {_yaml_quote(description)}")
     lines.append("node_type: claim")
     lines.append(f"evidence_threshold: {threshold}")
+    if record_revision:
+        lines.append(f"record_revision: {record_revision}")
     lines.append(f"provenance: {_yaml_quote(provenance)}")
     lines.append("tags: [" + ", ".join(_yaml_quote(t) for t in tags) + "]")
     lines.append(f"date: {datetime.now(timezone.utc).strftime('%Y-%m-%d')}")
@@ -1170,6 +1179,7 @@ def _render_claim_page(slug: str, name: str, description: str, threshold: int,
 
 def add_claim(wiki_root: str, slug: str, name: str, *, description: str = "",
               status: str | None = None, evidence_threshold: int | None = None,
+              record_revision: str | None = None,
               provenance: str = "",
               statement: str = "", scope: str = "", evidence: str = "",
               tags: list[str] | None = None,
@@ -1202,6 +1212,8 @@ def add_claim(wiki_root: str, slug: str, name: str, *, description: str = "",
 
     if status is not None:
         raise ValueError("claim status is derived from verified trial receipts")
+    if record_revision is not None and not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", record_revision):
+        raise ValueError("record claims require a full candidate commit or SHA-256")
     if evidence_threshold is not None and (type(evidence_threshold) is not int
                                            or evidence_threshold < 1):
         raise ValueError("claim evidence threshold must be a positive integer")
@@ -1244,6 +1256,11 @@ def add_claim(wiki_root: str, slug: str, name: str, *, description: str = "",
                   file=sys.stderr)
 
     with _graph_lock(root):
+        meta = _load_paper_frontmatter(page_path)
+        if page_path.exists():
+            if record_revision is not None and record_revision != meta.get("record_revision"):
+                raise ValueError("the record revision is fixed when the claim is created")
+            record_revision = meta.get("record_revision")
         if page_path.exists() and not update_on_exist:
             append_log(str(root), f"add_claim: skipped existing claim "
                                   f"{page_path.name} (slug dedup)")
@@ -1251,8 +1268,7 @@ def add_claim(wiki_root: str, slug: str, name: str, *, description: str = "",
             return page_path
         was_update = page_path.exists()
 
-        existing_threshold = int(_load_paper_frontmatter(page_path).get(
-            "evidence_threshold", _DEFAULT_EVIDENCE_THRESHOLD))
+        existing_threshold = int(meta.get("evidence_threshold", _DEFAULT_EVIDENCE_THRESHOLD))
         if was_update and evidence_threshold is not None and evidence_threshold != existing_threshold:
             raise ValueError("claim evidence threshold is fixed when the claim is created")
         threshold = evidence_threshold if evidence_threshold is not None else existing_threshold
@@ -1311,7 +1327,7 @@ def add_claim(wiki_root: str, slug: str, name: str, *, description: str = "",
                       file=sys.stderr)
 
         rendered = _render_claim_page(slug, name, description, threshold, provenance,
-                                      statement, scope, evidence, tags)
+                                      statement, scope, evidence, tags, record_revision)
         lines = [_render_edge(root, edge, note) for edge, note in new_edges]
         _replace_file(page_path, rendered.encode("utf-8"))
         if lines:
@@ -1674,6 +1690,14 @@ def _score_receipt_fields(raw: bytes, contract: str) -> dict:
             score.get("status") not in ("pass", "below_threshold", "error")):
         raise ValueError("score receipt must belong to the pinned contract")
     fields = dict(outcome=score["status"], artifact_sha256=score["artifact_sha256"])
+    if "record_status" in score:
+        if score["record_status"] not in ("screening", "confirmed", "unconfirmed"):
+            raise ValueError("invalid record status")
+        fields["record_status"] = score["record_status"]
+        if score["record_status"] != "screening":
+            if (score["record_status"] == "confirmed") != (score["status"] == "pass"):
+                raise ValueError("inconsistent confirmation outcome")
+            fields["candidate"] = score.get("candidate")
     if score["status"] != "error":
         metrics = [score.get(key) for key in ("baseline", "metrics", "delta")]
         if (not all(valid_metrics(value) for value in metrics) or
@@ -1683,6 +1707,14 @@ def _score_receipt_fields(raw: bytes, contract: str) -> dict:
             raise ValueError("score receipt is missing frozen numeric metrics")
         fields.update(baseline=score["baseline"], metrics=score["metrics"], delta=score["delta"])
     return fields
+
+
+def _check_repeat_evidence(receipt, revision):
+    try:
+        from .eval_contract import verify_confirmation
+    except ImportError:
+        from eval_contract import verify_confirmation
+    verify_confirmation(receipt, revision)
 
 
 def record_trial(root: Path, trial_id: str, contract: str, *, hypothesis: str,
@@ -1719,6 +1751,8 @@ def record_trial(root: Path, trial_id: str, contract: str, *, hypothesis: str,
                   evidence=evidence_path, evidence_sha256=evidence_digest)
     if raw is not None:
         record.update(_score_receipt_fields(raw, contract))
+        if record.get("record_status") in ("confirmed", "unconfirmed"):
+            _check_repeat_evidence(receipt, revision)
     output = root / "trials" / f"{trial_id}.json"
     write_once_json(output, record)
     rebuild_index(str(root))
@@ -1906,6 +1940,7 @@ def main():
                          help="One-line description for the index/frontmatter")
     p_claim.add_argument("--evidence-threshold", type=int,
                          help="Minimum absolute net verified receipts to settle (default: 2)")
+    p_claim.add_argument("--record-revision", help="Require paired evidence for this record candidate")
     p_claim.add_argument("--provenance", default="",
                          help="Run directory that produced this claim (honesty receipt)")
     p_claim.add_argument("--statement", default="", help="Formal statement (body)")
@@ -2035,6 +2070,7 @@ def main():
         try:
             add_claim(args.wiki_root, args.slug, args.name,
                       description=args.description, evidence_threshold=args.evidence_threshold,
+                      record_revision=args.record_revision,
                       provenance=args.provenance, statement=args.statement,
                       scope=args.scope, evidence=args.evidence,
                       tags=_split(args.tags),

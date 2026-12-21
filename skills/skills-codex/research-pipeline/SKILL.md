@@ -131,7 +131,7 @@ was persisted. Phases are `idea-discovery,experiment-bridge,auto-review-loop,sum
 
 For an unattended loop, touch the run state at the start of every tick, register
 it once with `watchdog.py --register` as type `loop`, and unregister on
-completion. After each tick run `iteration_log.py note <root> <run_id> <phase>
+completion. Apply [stall recovery](../shared-references/external-cadence.md#experiment-stalls) once for each completed experimental batch. Other phases run `iteration_log.py note <root> <run_id> <phase>
 <new-finding-count>`: `pivot=structural` requires a genuinely different approach;
 `pivot=human` surfaces the stall. Neither result is a quality verdict. See
 [`resumable-runs.md`](../shared-references/resumable-runs.md).
@@ -261,6 +261,14 @@ The user may:
 ### Stage 2: Experiment Bridge (Workflow 1.5)
 
 Research cycle mode uses the tree controller and round evidence specified above.
+On this path, follow [tree handoffs](../tree-search/SKILL.md#stalled-search)
+on each completed batch. For the direction checkpoint below, populate
+`refine-logs/EXPERIMENT_RESULTS.md` from the closed tree, the frozen SPEC and
+the trial receipts. Include the selected revision, comparator, pin, paired
+result (or unconfirmed status), raw paths and remaining budget. A stochastic
+lead needs [confirmation](../eval-contract/SKILL.md#confirm-a-record) before
+a positive record claim. A missing comparison leaves the question open.
+
 The direct experiment-bridge procedure below is for the standard pipeline.
 
 Once the idea is selected (automatically or by the user), delegate implementation and deployment to `/experiment-bridge`:

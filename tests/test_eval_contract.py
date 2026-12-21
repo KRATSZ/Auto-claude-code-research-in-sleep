@@ -144,3 +144,99 @@ def test_ledger_carries_measured_failure_and_keeps_unscored_attempt(setup, tmp_p
     pack = (wiki / "query_pack.md").read_text()
     assert "constant-zero" in pack and "Fixed five-row development split" in pack
     assert "crashed" not in pack and "Run aborted" not in pack
+
+
+OLD = "a" * 40
+NEW = "b" * 40
+
+
+def paired(setup, *, samples=None, direction="maximize", threshold=.1, seeds=None):
+    evaluator, _, _ = setup
+    config = evaluator / "evaluation.json"
+    spec = json.loads(config.read_text())
+    spec.update(direction=direction, minimum_improvement=threshold,
+                confirmation=dict(runner="repeat.py", incumbent=OLD,
+                                  seeds=[11, 12, 13] if seeds is None else seeds, search_seeds=[42]))
+    config.write_text(json.dumps(spec))
+    (evaluator / "eval.py").write_text(
+        'import sys, pathlib\nprint(pathlib.Path(sys.argv[1]).read_text())\n')
+    (evaluator / "repeat.py").write_text(f'''import json, pathlib, sys
+rev, seed, out = sys.argv[1:]
+assert rev in ("{OLD}", "{NEW}")
+samples = {samples if samples is not None else [.6, .7, .8]}
+value = .5 if rev == "{OLD}" else samples[int(seed)-11]
+pathlib.Path(out).write_text(json.dumps(dict(accuracy=value)))
+print(rev, seed)
+''')
+    return evaluator
+
+
+def confirm_call(evaluator, pin, out, candidate=NEW):
+    return invoke("eval_contract", "confirm", evaluator, "--expect-sha256", pin,
+                  "--candidate", candidate, "--out", out)
+
+
+@pytest.mark.parametrize("seeds", [[1, 2], [1, 1, 2], [1, 2, 42], [1, 2, True], list(range(6))])
+def test_confirmation_rejects_missing_duplicate_or_search_seeds(setup, seeds):
+    evaluator = paired(setup, seeds=seeds)
+    assert invoke("eval_contract", "freeze", evaluator).returncode == 2
+
+
+@pytest.mark.parametrize("values,direction,threshold,wins,ok", [
+    ([.6, .7, .8], "maximize", .2, 2, True),
+    ([.6, .6, .6], "maximize", .1, 3, True),
+    ([.4, .3, .2], "minimize", .1, 3, True),
+    ([.5, .5, .5], "maximize", 0, 0, False),
+    ([.5, .5, 1.], "maximize", .1, 1, False),
+    ([.7, .7, 0.], "maximize", .1, 2, False),
+    ([.5, .4, .7, .8, .9], "maximize", .1, 3, True),
+])
+def test_paired_mean_and_majority(setup, tmp_path, values, direction, threshold, wins, ok):
+    evaluator = paired(setup, samples=values, direction=direction, threshold=threshold,
+                       seeds=list(range(11, 11 + len(values))))
+    pin = success(invoke("eval_contract", "freeze", evaluator))
+    out = tmp_path / "recheck"
+    result = confirm_call(evaluator, pin, out)
+    assert result.returncode == (0 if ok else 1), result.stderr
+    report = json.loads(result.stdout)
+    assert report["record_status"] == ("confirmed" if ok else "unconfirmed")
+    assert report["wins"] == wins
+    assert report["metrics"]["accuracy"] == pytest.approx(sum(values) / len(values))
+    assert report["baseline"] == {"accuracy": .5}  # original baseline was .6
+    assert len(list(out.glob("*/run.log"))) == 2 * len(values)
+    times = [p.stat().st_mtime_ns for p in sorted(out.glob("*/run.log"))]
+    assert confirm_call(evaluator, pin, out).stdout == result.stdout
+    assert times == [p.stat().st_mtime_ns for p in sorted(out.glob("*/run.log"))]
+    assert confirm_call(evaluator, pin, out, "c" * 40).returncode == 2
+    for revision in (NEW, "c" * 40):
+        other = tmp_path / "another-panel"
+        assert confirm_call(evaluator, pin, other, revision).returncode == 2
+        assert not other.exists()
+
+
+def test_confirmation_blocks_incomplete_or_mutated_evidence(setup, tmp_path):
+    evaluator = paired(setup)
+    pin = success(invoke("eval_contract", "freeze", evaluator))
+    out = tmp_path / "retry"
+    assert confirm_call(evaluator, pin, out, OLD).returncode == 2
+    assert not out.exists()
+    (out / "11-incumbent").mkdir(parents=True)
+    assert "interrupted" in confirm_call(evaluator, pin, out).stderr
+    assert not (out / "confirmation.json").exists()
+    out = tmp_path / "complete"
+    success(confirm_call(evaluator, pin, out))
+    (out / "12-incumbent" / "score.json").write_text("{}")
+    assert "changed confirmation" in confirm_call(evaluator, pin, out).stderr
+    (evaluator / "repeat.py").write_text("raise RuntimeError")
+    assert "SHA-256" in confirm_call(evaluator, pin, out).stderr
+
+
+def test_failed_rerun_cannot_drop_a_seed(setup, tmp_path):
+    evaluator = paired(setup, samples=[.8, .8])
+    pin = success(invoke("eval_contract", "freeze", evaluator))
+    out = tmp_path / "incomplete"
+    failure = confirm_call(evaluator, pin, out)
+    assert failure.returncode == 2 and "runner failed" in failure.stderr
+    assert not (out / "confirmation.json").exists()
+    assert "IndexError" in (out / "13-candidate" / "run.log").read_text()
+    assert "interrupted" in confirm_call(evaluator, pin, out).stderr

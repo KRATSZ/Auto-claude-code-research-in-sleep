@@ -287,6 +287,10 @@ Deploy now? Or review the code first?
 
 ### Phase 5: Collect Initial Results
 
+For a new stochastic best, lock a single finalist and run the paired
+[confirmation](../eval-contract/SKILL.md#confirm-a-record) before calling it a win or scheduling ablations.
+For repeated experiment rounds follow [stall recovery](../shared-references/external-cadence.md#experiment-stalls).
+
 As experiments complete:
 
 1. **Parse output files** (JSON/CSV/logs) for key metrics

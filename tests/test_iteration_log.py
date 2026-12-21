@@ -83,3 +83,14 @@ class TestIterationLog(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_recovery_is_scoped_to_consecutive_rounds_in_one_phase(tmp_path):
+    def tick(count=0, phase="experiment"):
+        return il.note(str(tmp_path), "one", phase, count)["action"]
+
+    assert [tick() for _ in range(4)] == ["continue", "fresh_executor", "fresh_review", "stop"]
+    assert tick(phase="review") == "continue"
+    assert tick(phase="review") == "fresh_executor"
+    assert tick(1, "review") == "continue"
+    assert tick(phase="review") == "continue"

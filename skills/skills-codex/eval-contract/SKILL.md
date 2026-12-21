@@ -48,3 +48,46 @@ python3 "$ARIS_TOOLS/research_wiki.py" record_trial "$WIKI" --id "$TRIAL_ID" \
 ```
 
 Initialize the scoped wiki with `research_wiki.py init` if needed. Use `--failed-log "$RUN_LOG"` in place of `--receipt` for a run without a score receipt. Require `TRIAL_RECORD_OK` and the matching ledger file before handing off a completed attempt.
+
+## Confirm a record
+
+For stochastic comparisons, reserve six executions (three new seeds per revision)
+within the approved budget before the search. Allow up to five pairs if planned.
+Add this field to `evaluation.json` before freezing, substituting the actual
+incumbent and listing every search seed. Keep confirmation seeds out of tuning.
+
+```json
+"confirmation": {
+  "runner": "repeat.py",
+  "incumbent": "<full incumbent commit or SHA-256>",
+  "search_seeds": [42],
+  "seeds": [101, 102, 103]
+}
+```
+
+The reviewed `repeat.py REVISION SEED ABSOLUTE_OUTPUT` adapter runs from the
+frozen controller snapshot. Use the existing isolated job runner to execute
+that exact revision on the given seed and write predictions to the output.
+Keep labels and controller credentials away from candidates. Apply the same
+split and environment to both sides. Set `timeout_seconds` for each run and
+each score. Enforce remote time and cost limits on the actual job runner.
+
+Tree search calls this once on close for a qualifying development leader.
+For a standalone comparison, lock the finalist first and use
+
+```sh
+python3 "$ARIS_TOOLS/eval_contract.py" confirm "$EVALUATOR" --expect-sha256 "$PIN" \
+  --candidate "$REVISION" --out "$EVIDENCE"
+```
+
+Keep the evaluator parent and its `.aris-confirmations` locks under controller
+custody. One pin binds one finalist and output. Preserve the entire evidence
+directory. Reopening a completed comparison checks its original runs. On an
+interruption, check outstanding jobs before considering a new authorized plan.
+
+Require `record_status=confirmed` in `confirmation.json`. The mean paired gain
+and a strict majority of individual gains must each be positive and reach the
+frozen minimum. Report both means, paired spread and wins. A screening pass,
+missing runner, incomplete comparison or insufficient budget leaves the record
+unconfirmed. Retain a separate held-out test. For deterministic tasks use
+independent held-out evaluation and keep the existing scoring path.

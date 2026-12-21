@@ -943,6 +943,12 @@ If experiments were launched:
 
 #### Phase E: Document Round
 
+For experimental changes, [confirm any new record](../eval-contract/SKILL.md#confirm-a-record)
+and apply [stall recovery](../shared-references/external-cadence.md#experiment-stalls)
+before another experiment. Keep an independent architecture review separate
+from the ongoing manuscript reviewer and its verdict.
+
+
 Append to `review-stage/AUTO_REVIEW.md`:
 
 ```markdown

@@ -2,7 +2,7 @@
 name: research-pipeline
 description: "Full end-to-end research pipeline: from a broad research direction through idea discovery, experiments, and review all the way to a polished paper PDF. Use when user says \"全流程\", \"full pipeline\", \"从找idea到投稿\", \"end-to-end research\", or wants the complete autonomous research lifecycle."
 argument-hint: "[research-direction] [— resume <run_id>]"
-allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Skill, mcp__codex__codex, mcp__codex__codex-reply
+allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Skill, Task, mcp__codex__codex, mcp__codex__codex-reply
 ---
 
 # Full Research Pipeline: Idea → Experiments → Submission
@@ -29,11 +29,11 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Skil
 > (overnight-pipeline rule + stall detection & forced structural pivot). At heartbeat
 > startup, touch the run state first each tick and register this run with the watchdog
 > `loop` type (so a silent death surfaces as STALE); unregister on completion. The
-> watchdog only detects — it never acquits. Each tick also record the new-finding count
+> watchdog only detects — it never acquits. For each completed batch record the new-finding count
 > via the `iteration_log.py` helper (resolve through the canonical
 > `.aris/tools → tools → $ARIS_REPO/tools → $ARIS_REPO/tools via ~/.aris/repo`
 > chain, integration-contract §2; warn-and-skip if unresolved):
-> `python3 "$ITER_LOG" note <root> <run_id> <phase> <n>`. On the returned
+> `python3 "$ITER_LOG" note <root> <run_id> <phase> <n>`. For experiments follow [stall recovery](../shared-references/external-cadence.md#experiment-stalls). For other phases, on
 > `pivot=structural` (stale ≥ 2) the nudge must change a STRUCTURAL constraint and pick an
 > untried direction; on `pivot=human` (stale ≥ 4) flag for attention. Counting only —
 > never a quality verdict.
@@ -165,18 +165,17 @@ ITER_LOG=".aris/tools/iteration_log.py"
 [ -f "$ITER_LOG" ] || ITER_LOG="${ARIS_REPO:-}/tools/iteration_log.py"
 [ -f "$ITER_LOG" ] || { echo "WARN: iteration_log.py not resolved; skipping stall detection" >&2; ITER_LOG=""; }
 ```
-Then, **each heartbeat tick**, record how many concrete new findings the current
+Then, **once per completed batch**, record how many concrete new findings the current
 stage produced and read the returned `pivot`:
 ```bash
 [ -n "$ITER_LOG" ] && python3 "$ITER_LOG" note "$ROOT" "$RUN_ID" "$STAGE" "$N_NEW_FINDINGS"
 # → {"stale_count": N, "pivot": "none|structural|human"}
 ```
-Act on `pivot`:
+For experiments use [stall recovery](../shared-references/external-cadence.md#experiment-stalls) once, without double-counting tree batches. Other phases act on `pivot`:
 - `none` — keep going.
 - `structural` (stale ≥ 2) — the next nudge must change a **structural constraint**
   (frame / objective / data / representation), not a tactical parameter, and pick a
-  direction different from every one already tried. Record the chosen frame so future
-  ticks can avoid it: `python3 "$ITER_LOG" note "$ROOT" "$RUN_ID" "$STAGE" 0 --direction "<the new frame>"`.
+  direction different from every one already tried. Include `--direction` on the same note to avoid double counting.
 - `human` (stale ≥ 4) — stop nudging blindly; flag for human attention (escalate, do
   not silently abandon).
 
@@ -306,6 +305,14 @@ The user may:
 ### Stage 2: Experiment Bridge (Workflow 1.5)
 
 Research cycle mode uses the tree controller and round evidence specified above.
+On this path, follow [tree handoffs](../tree-search/SKILL.md#stalled-search)
+on each completed batch. For the direction checkpoint below, populate
+`refine-logs/EXPERIMENT_RESULTS.md` from the closed tree, the frozen SPEC and
+the trial receipts. Include the selected revision, comparator, pin, paired
+result (or unconfirmed status), raw paths and remaining budget. A stochastic
+lead needs [confirmation](../eval-contract/SKILL.md#confirm-a-record) before
+a positive record claim. A missing comparison leaves the question open.
+
 The direct experiment-bridge procedure below is for the standard pipeline.
 
 Once the idea is selected (automatically or by the user), delegate implementation and deployment to `/experiment-bridge`:

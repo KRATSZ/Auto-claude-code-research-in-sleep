@@ -41,3 +41,14 @@ def test_assessment_only_does_not_replace_final_review(read_skill):
     assert "would you still pursue" in prompt
     assert "Prefer reframing/analysis" not in review
     assert "full workflow even if a pipeline checkpoint ran earlier" in review
+
+
+def test_search_records_and_recovery_are_routed(read_skill):
+    pipeline = read_skill("research-pipeline")
+    assert "../tree-search/SKILL.md#stalled-search" in pipeline
+    assert "../eval-contract/SKILL.md#confirm-a-record" in pipeline
+    assert "--record-revision" in read_skill("result-to-claim")
+    assert "## Confirm a record" in read_skill("eval-contract")
+    tree = read_skill("tree-search")
+    for term in ("## Stalled search", "fresh_executor", "fresh_review", "stop", "--session", "--review"):
+        assert term in tree

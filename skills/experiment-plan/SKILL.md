@@ -25,7 +25,7 @@ The goal is not to generate a giant benchmark wishlist. The goal is to turn a pr
 - **MAX_PRIMARY_CLAIMS = 2** — Prefer one dominant claim plus one supporting claim.
 - **MAX_CORE_BLOCKS = 5** — Keep the must-run experimental story compact.
 - **MAX_BASELINE_FAMILIES = 3** — Prefer a few strong baselines over many weak ones.
-- **DEFAULT_SEEDS = 3** — Use 3 seeds when stochastic variance matters and budget allows.
+- **DEFAULT_SEEDS = 3** — For a stochastic record, reserve 3 new paired seeds (up to 5 if predeclared) for the finalist and incumbent. Freeze the revisions, split, metric, threshold, search seeds and total cost under [eval-contract](../eval-contract/SKILL.md). If the panel cannot fit, label the result unconfirmed.
 
 ## Workflow
 

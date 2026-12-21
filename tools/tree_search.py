@@ -19,8 +19,10 @@ except ImportError:
     fcntl = None
 
 from data_probe import identifier, nonempty_file, read_json, required_text, verify_probe
-from eval_contract import file_digest, fingerprint, require_digest, score, write_once_json
-from provenance import model_family
+from eval_contract import (confirm, file_digest, fingerprint, require_digest, score,
+                           verify_confirmation, write_once_json)
+from iteration_log import recovery_action
+from provenance import assert_cross_family, model_family
 from research_wiki import record_trial
 
 
@@ -91,11 +93,14 @@ def init(args):
     evaluator = args.evaluator.resolve()
     digest, contract = fingerprint(evaluator)
     require_digest(digest, args.expect_sha256)
+    root_revision = git(repo, "rev-parse", "HEAD^{commit}")
+    if "confirmation" in contract and contract["confirmation"]["incumbent"] != root_revision:
+        raise ValueError("start the search at the frozen incumbent commit")
     tree = dict(schema=1, round_id=args.id, repo=str(repo), wiki=str(wiki),
                 evidence={str(path): file_digest(path) for path in (probe_path, spec_path, review_path)},
                 evaluator=str(evaluator), contract_sha256=digest, metric=contract["primary_metric"],
                 direction=contract["direction"], budget=args.budget, closed=False, nodes={},
-                root=dict(node_id="root", revision=git(repo, "rev-parse", "HEAD^{commit}")))
+                root=dict(node_id="root", revision=root_revision))
     args.state.mkdir(parents=True, exist_ok=True)
     with lock(args.state):
         path = args.state / "tree.json"
@@ -106,6 +111,10 @@ def init(args):
             return existing
         if any(entry.name != ".lock" for entry in args.state.iterdir()):
             raise ValueError("use an empty state directory")
+        session = required_text(args.session) if args.session else None
+        tree.update(executor_model=args.model or review["executor_model"], active_session=session,
+                    sessions=[session] if session else [], stale_count=0,
+                    best_score=contract["baseline"][tree["metric"]], best_node="root")
         write_once_json(wiki / "search-runs" / f"{args.id}.json", {"tree": str(path)})
         save(args.state, tree)
     return tree
@@ -144,24 +153,114 @@ def seed_for(tree, key):
     return found
 
 
-def add_node(args, tree):
-    nodes = tree["nodes"]
-    if tree["closed"] or len(nodes) >= tree["budget"]:
-        raise ValueError("the search round is closed or has used its attempt budget")
+def checked_contract(tree):
     if any(file_digest(Path(path)) != digest for path, digest in tree["evidence"].items()):
         raise ValueError("the probe, SPEC, or review changed")
-    require_digest(fingerprint(Path(tree["evaluator"]))[0], tree["contract_sha256"])
+    pin, contract = fingerprint(Path(tree["evaluator"]))
+    require_digest(pin, tree["contract_sha256"])
+    return contract
+
+
+def leader(tree):
+    eligible = [n for n in tree["nodes"].values() if n["status"] == "scored"]
+    rank = max if tree["direction"] == "maximize" else min
+    return rank(eligible, key=lambda n: n["score"], default=None)
+
+
+def end_wave(state, tree):
+    """Count one completed batch, independent of the order concurrent jobs finish."""
+    nodes = tree["nodes"]
+    if any(n["status"] not in TERMINAL for n in nodes.values()):
+        return
+    contract = checked_contract(tree)
+    previous = tree.get("best_score", contract["baseline"][tree["metric"]])
+    best = leader(tree)
+    sign = 1 if tree["direction"] == "maximize" else -1
+    if best and sign * (best["score"] - previous) > 0:
+        tree.update(stale_count=0, best_score=best["score"], best_node=best["node_id"])
+        return
+    tree["stale_count"] = tree.get("stale_count", 0) + 1
+    action = recovery_action(tree["stale_count"])
+    if action == "continue" or len(nodes) == tree["budget"]:
+        return
+    current = nodes.get(tree.get("best_node"), tree["root"])
+    # Only objective evidence and handles cross the context boundary.
+    packet = dict(action=action, round_id=tree["round_id"], repo=tree["repo"],
+                  revision=current["revision"], evidence=tree["evidence"],
+                  evaluator=tree["evaluator"], contract_sha256=tree["contract_sha256"],
+                  metric=tree["metric"], direction=tree["direction"],
+                  attempts_left=tree["budget"] - len(nodes),
+                  trials=[{k: n[k] for k in ("revision", "score", "trial", "trial_sha256", "log", "log_sha256")}
+                          for n in nodes.values()])
+    path = state / "handoffs" / f"{len(nodes)}.json"
+    write_once_json(path, packet)
+    tree["handoff"] = dict(action=action, packet=str(path), sha256=file_digest(path))
+
+
+def handoff(args, tree):
+    pending = tree.get("handoff")
+    if tree["closed"] or tree.get("closing") or not pending or pending["action"] == "stop":
+        raise ValueError("no pending executor or reviewer handoff")
+    checked_contract(tree)
+    path = nonempty_file(pending["packet"])
+    if file_digest(path) != pending["sha256"]:
+        raise ValueError("handoff evidence changed")
+    packet = read_json(path)
+    for trial in packet["trials"]:
+        for key in ("trial", "log"):
+            if file_digest(nonempty_file(trial[key])) != trial[key + "_sha256"]:
+                raise ValueError("a trial or log changed after the handoff")
+    sessions = tree.setdefault("sessions", [])
+    if pending["action"] == "fresh_executor":
+        if args.review or not args.session or not args.model:
+            raise ValueError("the fresh executor must supply its session and model")
+        session, model = required_text(args.session), required_text(args.model)
+    else:
+        if not args.review:
+            raise ValueError("supply the completed independent architecture review")
+        review = read_json(nonempty_file(args.review))
+        session = required_text(review["session_id"])
+        model = required_text(review["reviewer_model"])
+        if model_family(model) == "deterministic":
+            raise ValueError("the architecture review requires another model")
+        assert_cross_family(tree["executor_model"], model)
+        if (review["revision"] != packet["revision"] or review["packet_sha256"] != pending["sha256"]
+                or review["status"] != "completed"):
+            raise ValueError("review must cover this handoff and the exact best revision")
+        required_text(review["recommendation"])
+    if session in sessions:
+        raise ValueError("handoff needs a new session")
+    if pending["action"] == "fresh_executor":
+        tree.update(executor_model=model, active_session=session)
+    else:
+        result = path.with_suffix(".review.json")
+        write_once_json(result, review)
+        pending.update(review=str(result), review_sha256=file_digest(result))
+    sessions.append(session)
+    pending.update(session=session, model=model)
+    tree.setdefault("handoffs", []).append(tree.pop("handoff"))
+    save(args.state, tree)
+    return pending
+
+
+def add_node(args, tree):
+    nodes = tree["nodes"]
+    if tree["closed"] or len(nodes) >= tree["budget"] or tree.get("closing"):
+        raise ValueError("the search round is closed or has used its attempt budget")
+    if tree.get("handoff"):
+        raise ValueError(f"pending {tree['handoff']['action']}, see: {tree['handoff']['packet']}")
+    if tree.get("active_session") and args.session != tree["active_session"]:
+        raise ValueError("only the new executor session may continue")
+    checked_contract(tree)
     if args.operator == "draft":
         parent = tree["root"]
         if any(n["operator"] == "draft" and n["route"].casefold() == args.route.strip().casefold()
                for n in nodes.values()):
             raise ValueError("Draft needs a new technical route")
     elif args.operator == "improve":
-        eligible = [n for n in nodes.values() if n["status"] == "scored"]
-        if not eligible:
+        parent = leader(tree)
+        if not parent:
             raise ValueError("Improve needs a scored parent")
-        rank = max if tree["direction"] == "maximize" else min
-        parent = rank(eligible, key=lambda n: n["score"])
     else:
         parent = nodes[args.parent]
         if parent["status"] != "error":
@@ -233,8 +332,56 @@ def finish(args, tree):
                              failed_log=None if receipt else log)
     node.update(status="error" if value is None else "scored", score=value, revision=revision,
                 trial=str(trial), trial_sha256=file_digest(trial), log=str(log), log_sha256=definition["log"])
+    end_wave(args.state, tree)
     save(args.state, tree)
-    return node
+    return dict(node, handoff=tree["handoff"]) if tree.get("handoff") else node
+
+
+def close(state, tree):
+    if tree["closed"]:
+        record = tree.get("record", {})
+        if record.get("receipt"):
+            receipt = nonempty_file(record["receipt"])
+            if file_digest(receipt) != record["sha256"]:
+                raise ValueError("the confirmation receipt changed")
+            verify_confirmation(receipt, record["revision"])
+        return tree
+    if not tree["nodes"] or any(n["status"] not in TERMINAL for n in tree["nodes"].values()):
+        raise ValueError("record every active attempt before closing the round")
+    contract = checked_contract(tree)
+    best = leader(tree)
+    tree["record"] = {"status": "unconfirmed"}
+    if best:
+        tree["record"].update(node=best["node_id"], revision=best["revision"])
+        trial = nonempty_file(best["trial"])
+        if file_digest(trial) != best["trial_sha256"]:
+            raise ValueError("the selected trial changed")
+        observed = read_json(trial)
+        outcome = observed["outcome"]
+        receipt = nonempty_file(Path(tree["wiki"]) / observed["evidence"])
+        if (file_digest(receipt) != observed["evidence_sha256"]
+                or file_digest(nonempty_file(receipt.with_name("predictions"))) != observed["artifact_sha256"]):
+            raise ValueError("the selected score or artifact changed")
+        sign = 1 if tree["direction"] == "maximize" else -1
+        gain = sign * (best["score"] - contract["baseline"][tree["metric"]])
+        if "confirmation" in contract and outcome == "pass" and gain > 0:
+            tree["closing"] = True
+            save(state, tree)
+            out = state / "confirmation"
+            report = confirm(Path(tree["evaluator"]), tree["contract_sha256"], best["revision"], out)
+            receipt = out / "confirmation.json"
+            with redirect_stdout(sys.stderr):
+                record = record_trial(Path(tree["wiki"]), tree["round_id"] + "-confirmation",
+                    tree["contract_sha256"], hypothesis=best["hypothesis"], change=best["change"],
+                    scope=f"Paired confirmation of {best['node_id']} vs {report['incumbent']}",
+                    cause="Paired measurement", cause_status="unknown", revision=best["revision"],
+                    receipt=receipt, failed_log=None)
+            tree["record"].update(status=report["record_status"], receipt=str(receipt),
+                                  sha256=file_digest(receipt), trial=str(record))
+    tree.pop("closing", None)
+    tree["closed"] = True
+    save(state, tree)
+    return tree
 
 
 def main():
@@ -247,9 +394,17 @@ def main():
     create.add_argument("--id", required=True)
     create.add_argument("--expect-sha256", required=True)
     create.add_argument("--budget", type=int, required=True)
-    for action in ("draft", "improve", "debug", "resume", "status", "score", "fail", "close"):
+    session = os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID")
+    create.add_argument("--session", default=session)
+    create.add_argument("--model")
+    for action in ("draft", "improve", "debug", "resume", "status", "score", "fail", "close", "handoff"):
         command = sub.add_parser(action)
         command.add_argument("state", type=Path)
+        if action in ("draft", "improve", "debug", "handoff"):
+            command.add_argument("--session", default=session)
+        if action == "handoff":
+            command.add_argument("--model")
+            command.add_argument("--review", type=Path)
         if action in ("draft", "improve", "debug"):
             command.set_defaults(operator=action)
             command.add_argument("--hypothesis", required=action != "draft")
@@ -285,12 +440,10 @@ def main():
                         ensure_worktree(tree, result)
                         result["status"] = "open"
                         save(args.state, tree)
+                elif args.command == "handoff":
+                    result = handoff(args, tree)
                 elif args.command == "close":
-                    if not tree["nodes"] or any(n["status"] not in TERMINAL for n in tree["nodes"].values()):
-                        raise ValueError("record every active attempt before closing the round")
-                    tree["closed"] = True
-                    save(args.state, tree)
-                    result = tree
+                    result = close(args.state, tree)
                 else:
                     result = tree
         print(json.dumps(result, ensure_ascii=False, indent=2))

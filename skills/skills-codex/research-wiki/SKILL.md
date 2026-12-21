@@ -98,6 +98,11 @@ Unscored errors are evidence of execution failure and stay in the trial ledger.
 
 Create the claim with `add_claim` and state the scope and frozen criterion.
 Set `--evidence-threshold` at creation to control when the claim settles.
+For a stochastic record, also set `--record-revision "$REVISION"` on creation.
+Only the [paired comparison](../eval-contract/SKILL.md#confirm-a-record)
+of that exact commit can support or refute this claim. Each complete panel
+counts once. Keep the raw runs with the receipt. Development observations
+can still support separate diagnostic claims.
 The default is 2. An existing claim keeps its original threshold.
 
 ```bash

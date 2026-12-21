@@ -210,3 +210,136 @@ print(json.dumps({'accuracy': sum(a == b for a, b in zip(y, p))/len(y)}))
     assert next_node["hypothesis"] == report["seeds"][0]["hypothesis"]
     spec.write_text("Changed after review", encoding="utf-8")
     call("tree_search", "init", tmp_path / "stale", "--id", "round-three", *init_args, expected=2)
+
+
+@pytest.fixture
+def search(tmp_path):
+    if os.name != "posix":
+        pytest.skip("worktree controller uses POSIX file locks")
+    repo, wiki, evaluator, state = [tmp_path / name for name in ("repo", "wiki", "eval", "round")]
+    repo.mkdir()
+    evaluator.mkdir()
+    git(repo, "init", "-q")
+    git(repo, "config", "user.name", "ARIS Test")
+    git(repo, "config", "user.email", "aris@example.invalid")
+    git(repo, "config", "commit.gpgsign", "false")
+    (repo / "value").write_text("4")
+    git(repo, "add", "value")
+    git(repo, "commit", "-qm", "incumbent")
+    old = git(repo, "rev-parse", "HEAD")
+    call("research_wiki", "init", wiki)
+    plan = tmp_path / "probe.json"
+    dump(plan, dict(scope="fixed input", inputs=[str(repo / "value")], baselines=[dict(
+        id="old", command=[sys.executable, "-c",
+            "import json; print(json.dumps(dict(metrics=dict(x=int(open('value').read())), bad_cases=[])))"])]))
+    probe = call("data_probe", "--plan", plan, "--wiki", wiki, "--id", "probe", "--cwd", repo)
+    spec = tmp_path / "SPEC.md"
+    spec.write_text("Compare two commits")
+    review = tmp_path / "review.json"
+    dump(review, dict(audit_skill="kill-argument", verdict="PASS", review_independence="cross-family",
+        acceptance_status="accepted", executor_model="gpt-6", executor_family="openai",
+        reviewer_model="claude-opus-5-5", reviewer_family="anthropic", trace_path="fixture",
+        audited_input_hashes={spec.name: "sha256:" + sha(spec)}))
+    (evaluator / "run.py").write_text(f'''from pathlib import Path
+import subprocess, sys
+rev, seed, out = sys.argv[1:]
+value = subprocess.check_output(["git", "-C", {str(repo)!r}, "show", rev + ":value"])
+Path(out).write_text(str(int(value) + int(seed)))
+''')
+    (evaluator / "eval.py").write_text(
+        "import json, sys; print(json.dumps(dict(x=int(open(sys.argv[1]).read()))))")
+    dump(evaluator / "evaluation.json", dict(entrypoint="eval.py", protocol="paired fixture",
+        baseline={"x": 4}, direction="maximize", primary_metric="x", minimum_improvement=1, timeout_seconds=8,
+        confirmation=dict(incumbent=old, seeds=[10, 11, 12], search_seeds=[0], runner="run.py")))
+    pin = call("eval_contract", "freeze", evaluator)
+    call("tree_search", "init", state, "--id", "one", "--repo", repo, "--wiki", wiki, "--probe", probe,
+         "--spec", spec, "--review", review, "--evaluator", evaluator, "--expect-sha256", pin,
+         "--budget", 9, "--session", "initial", "--model", "gpt-6")
+
+    def draft(name, session="initial", expected=0):
+        output = call("tree_search", "draft", state, "--route", name, "--session", session,
+                      "--hypothesis", "Test a rule", "--change", "Replace value", expected=expected)
+        return json.loads(output) if not expected else None
+
+    def submit(node, value, observed=None):
+        path = Path(node["worktree"])
+        (path / "value").write_text(str(value))
+        git(path, "commit", "-qam", "try method", "--allow-empty")
+        prediction = tmp_path / (node["node_id"] + ".txt")
+        prediction.write_text(str(value if observed is None else observed))
+        return json.loads(call("tree_search", "score", state, node["node_id"],
+                               "--log", prediction, "--artifact", prediction))
+    return state, wiki, draft, submit
+
+
+@pytest.mark.parametrize("true_value,expected", [(5, "confirmed"), (3, "unconfirmed")])
+def test_only_paired_records_support_a_stochastic_claim(search, true_value, expected):
+    state, wiki, draft, submit = search
+    screen = submit(draft("finalist"), true_value, observed=10)
+    claim = ("add_claim", wiki, "--slug", "win", "--name", "Win", "--evidence-threshold", 1)
+    call("research_wiki", *claim, "--record-revision", screen["revision"])
+    call("research_wiki", *claim, "--update-on-exist", "--record-revision", "d" * 40, expected=2)
+    call("research_wiki", *claim, "--update-on-exist")
+    call("research_wiki", "add_claim", wiki, "--slug", "screen", "--name", "Development result")
+    call("research_wiki", "add_claim", wiki, "--slug", "other", "--name", "Wrong revision",
+         "--record-revision", "a" * 40)
+
+    def link(trial_path, code, slug="win"):
+        trial = load(Path(trial_path))
+        return call("research_wiki", "add_edge", wiki, "--type", "supports", "--from", "exp:run",
+                    "--to", "claim:" + slug, "--trial-id", trial["trial_id"],
+                    "--receipt-sha256", trial["evidence_sha256"], expected=code)
+
+    link(screen["trial"], 2)
+    link(screen["trial"], 0, "screen")
+    closed = json.loads(call("tree_search", "close", state))
+    assert closed["record"]["status"] == expected
+    assert closed["record"]["revision"] == screen["revision"]
+    assert closed == json.loads(call("tree_search", "close", state))
+    assert len(list((state / "confirmation").glob("*/run.log"))) == 6
+    link(closed["record"]["trial"], 0 if expected == "confirmed" else 2)
+    status = json.loads(call("research_wiki", "claim_status", wiki, "--slug", "win"))
+    assert status["settled"] == (expected == "confirmed")
+    if expected == "confirmed":
+        link(closed["record"]["trial"], 2, "other")
+        for name in ("12-incumbent/score.json", "11-candidate/predictions", "pairs.json"):
+            path = state / "confirmation" / name
+            saved = path.read_bytes()
+            path.unlink()
+            call("research_wiki", "claim_status", wiki, "--slug", "win", expected=2)
+            call("tree_search", "close", state, expected=2)
+            path.write_bytes(saved)
+
+
+def test_stall_transfers_once_then_requires_an_independent_review(search, tmp_path):
+    state, wiki, draft, submit = search
+    first, second = draft("a"), draft("b")
+    submit(first, 1)
+    assert load(state / "tree.json")["stale_count"] == 0
+    submit(second, 3)
+    assert load(state / "tree.json")["stale_count"] == 1
+    pending = submit(draft("c"), 4)["handoff"]
+    assert pending["action"] == "fresh_executor"
+    packet = load(Path(pending["packet"]))
+    assert packet["attempts_left"] == 6 and "hypothesis" not in str(packet)
+    draft("d", expected=2)
+    call("tree_search", "handoff", state, "--session", "initial", "--model", "gpt-6", expected=2)
+    call("tree_search", "handoff", state, "--session", "fresh", "--model", "gpt-6")
+    draft("d", expected=2)
+    pending = submit(draft("d", "fresh"), 2)["handoff"]
+    assert pending["action"] == "fresh_review"
+    draft("e", "fresh", expected=2)
+    review = tmp_path / "architecture.json"
+    data = dict(revision=packet["revision"], packet_sha256=pending["sha256"], status="completed",
+                session_id="new-review", reviewer_model="claude-opus-5-5", recommendation="Change representation")
+    for bad in [dict(session_id="fresh"), dict(reviewer_model="gpt-6"), dict(status="queued"),
+                dict(packet_sha256="0" * 64), dict(revision="old")]:
+        dump(review, {**data, **bad})
+        call("tree_search", "handoff", state, "--review", review, expected=2)
+    dump(review, data)
+    call("tree_search", "handoff", state, "--review", review)
+    assert submit(draft("e", "fresh"), 2)["handoff"]["action"] == "stop"
+    draft("f", "fresh", expected=2)
+    tree = json.loads(call("tree_search", "close", state))
+    assert tree["budget"] == 9 and len(tree["nodes"]) == 5 and len(tree["handoffs"]) == 2
+    assert not (state / "confirmation").exists()

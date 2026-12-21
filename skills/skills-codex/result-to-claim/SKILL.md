@@ -60,6 +60,17 @@ Assemble the key information:
 - The intended claim these experiments were designed to test
 - Any known confounds or caveats
 
+**Record claims, including pipeline checkpoints.** A single stochastic score,
+a Wiki settlement or a reviewer vote cannot establish a record. Require the
+[paired confirmation](../eval-contract/SKILL.md#confirm-a-record) for the exact
+candidate, incumbent and pin. Verify the stored pairs and report the mean gain,
+paired spread and wins. Missing, incomplete or unconfirmed comparisons remain
+unresolved, even when a secondary metric improves. Keep final held-out testing
+separate. Only claim superiority over comparators actually tested.
+Create each stochastic record claim with `add_claim --record-revision "$REVISION"`.
+One complete comparison counts as one receipt. Keep the predeclared evidence
+threshold. Ordinary diagnostic claims can still use scoped screening evidence.
+
 ### Step 1.5: Deterministic evidence pre-check
 
 Before the reviewer call, resolve and run `evidence_check.py` per
@@ -234,6 +245,7 @@ if research-wiki/ exists:
     #    Use the trial outcome for the edge type and its evidence_sha256 as the pin.
     #    Keep unscored, error, or out-of-scope runs in the trial ledger.
     for each matching trial and claim (only if [ "$EXP_NODE_OK" = 1 ]):
+        if claim.get("record_revision") and trial.get("candidate") != claim["record_revision"]: continue
         if trial.outcome == "pass":
             python3 "$WIKI_SCRIPT" add_edge research-wiki/ --from "exp:<id>" --to "claim:<cid>" --type supports --trial-id "<trial_id>" --receipt-sha256 "<evidence_sha256>" --evidence "<metric>"
         elif trial.outcome == "below_threshold":

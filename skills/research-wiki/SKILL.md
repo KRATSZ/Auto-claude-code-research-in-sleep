@@ -91,6 +91,11 @@ Unscored errors are evidence of execution failure and stay in the trial ledger.
 
 Create the claim with `add_claim` and state the scope and frozen criterion.
 Set `--evidence-threshold` at creation to control when the claim settles.
+For a stochastic record, also set `--record-revision "$REVISION"` on creation.
+Only the [paired comparison](../eval-contract/SKILL.md#confirm-a-record)
+of that exact commit can support or refute this claim. Each complete panel
+counts once. Keep the raw runs with the receipt. Development observations
+can still support separate diagnostic claims.
 The default is 2. An existing claim keeps its original threshold.
 
 ```bash
@@ -141,8 +146,7 @@ Use the [probe](../data-probe/SKILL.md) and
 
 All wiki operations except plain directory bootstrap go through a single
 canonical helper, `tools/research_wiki.py`. Skills that touch the wiki
-must resolve `$WIKI_SCRIPT` via the chain below — never hard-code
-`python3 tools/research_wiki.py …`. Hard-coding silently fails when
+must resolve `$WIKI_SCRIPT` via the chain below. A fixed path silently fails when
 the project does not have `tools/` on disk (the post-`install_aris.sh`
 default), which is exactly the failure mode that left a real user's
 `research-wiki/` empty for a week.
