@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The paper gets better. The question gets smaller.</title>
+
+<meta name="generator" content="ARIS render-html (academic, v1)">
+<meta name="aris:source-path" content="ARIS-522-academic.md">
+<meta name="aris:source-sha256" content="0c7bcae2987c9c60cd8ddc71fd5dc4240d61f5436cd0582a0e9612417aa557a4">
+<meta name="aris:generated-at" content="2026-12-14 04:19 UTC">
+
+<!-- offline mode: MathJax + highlight.js skipped; math and code blocks render as plain text -->
+
+<style>
+:root {
+  --bg: #fdfcf7;
+  --bg-soft: #f4f1ea;
+  --bg-code: #f8f5ec;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --ink-muted: #6b6b6b;
+  --primary: #1a4a8c;
+  --primary-soft: #2d6cb8;
+  --accent: #b8390e;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --info-bg: #dbeafe;
+  --good-bg: #d1fae5;
+  --good: #065f46;
+  --bad-bg: #fee2e2;
+  --bad: #991b1b;
+  --border: #d6d0c0;
+  --border-soft: #e8e3d5;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Source Serif Pro", "Source Serif 4", "Crimson Pro", "Georgia", "Songti SC", "STSong", serif;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--bg);
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+}
+
+.layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 48px;
+  padding: 40px 32px;
+}
+
+nav.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  font-size: 13px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-right: 1px solid var(--border-soft);
+  padding-right: 16px;
+}
+nav.toc h3 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+nav.toc ol li { margin: 5px 0; counter-increment: toc; }
+nav.toc ol li::before { content: counter(toc) ". "; color: var(--ink-muted); margin-right: 4px; }
+nav.toc a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted transparent;
+}
+nav.toc a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+nav.toc ul { list-style: none; padding-left: 14px; margin: 3px 0; font-size: 12px; }
+nav.toc ul li::before { content: "→ "; color: var(--border); }
+
+main { min-width: 0; }
+
+header.hero {
+  border-bottom: 3px double var(--primary);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+header.hero .eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+body.aris-blog header.hero .eyebrow {
+  font-family: inherit;
+  color: var(--ink-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+header.hero h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+header.hero .subtitle {
+  font-size: 16px;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+  font-style: italic;
+}
+header.hero .byline {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 20px;
+}
+header.hero .byline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+header.hero .meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 14px;
+}
+header.hero .meta span strong { color: var(--ink-soft); }
+header.hero .meta code {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 11px;
+  background: var(--bg-soft);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+}
+
+h2 {
+  font-size: 24px;
+  margin: 44px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 700;
+}
+h2 .num { color: var(--primary); font-weight: 600; margin-right: 8px; }
+h3 { font-size: 19px; margin: 28px 0 10px; color: var(--primary); font-weight: 600; }
+h4 { font-size: 16px; margin: 20px 0 8px; color: var(--ink); font-weight: 600; }
+
+p { margin: 10px 0; }
+ul, ol { padding-left: 22px; margin: 10px 0; }
+ul li, ol li { margin: 4px 0; }
+ul li::marker { color: var(--primary); }
+
+strong { color: var(--accent); font-weight: 600; }
+em { color: var(--ink-soft); }
+
+a { color: var(--primary); }
+a:hover { color: var(--accent); }
+
+code:not(.hljs) {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+  color: var(--accent);
+}
+
+pre {
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  padding: 0;
+  overflow-x: auto;
+  border-radius: 4px;
+  margin: 14px 0;
+}
+pre code, pre code.hljs {
+  background: transparent !important;
+  display: block;
+  padding: 14px 18px !important;
+  font-size: 13px;
+  line-height: 1.55;
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", monospace;
+  color: var(--ink);
+}
+pre.diagram {
+  background: #f9f6ed;
+  border-left: 4px solid var(--accent);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.callout {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border-left: 4px solid;
+  font-size: 15px;
+}
+.callout-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.callout-info { background: var(--info-bg); border-left-color: var(--primary); }
+.callout-info .callout-title { color: var(--primary); }
+.callout-warn { background: var(--warn-bg); border-left-color: var(--warn); }
+.callout-warn .callout-title { color: var(--warn); }
+.callout-good { background: var(--good-bg); border-left-color: var(--good); }
+.callout-good .callout-title { color: var(--good); }
+.callout-bad { background: var(--bad-bg); border-left-color: var(--bad); }
+.callout-bad .callout-title { color: var(--bad); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+thead { background: var(--primary); color: white; }
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+th { font-weight: 600; font-size: 13px; letter-spacing: 0.02em; }
+tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: var(--bg-soft); }
+
+details.qa, details {
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  margin: 10px 0;
+  padding: 0;
+}
+details summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--primary);
+  list-style: none;
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "▸ ";
+  margin-right: 4px;
+  display: inline-block;
+  transition: transform 0.15s;
+}
+details[open] summary::before { transform: rotate(90deg); }
+details[open] summary { border-bottom: 1px solid var(--border-soft); }
+details > :not(summary) { padding: 10px 14px; }
+details p:first-of-type { margin-top: 8px; }
+
+mjx-container[display="true"] { margin: 12px 0 !important; }
+
+footer.aris-footer {
+  margin-top: 60px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--border); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px; }
+  nav.toc {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border-soft);
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+  header.hero h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+}
+@media print {
+  nav.toc { display: none; }
+  .layout { grid-template-columns: 1fr; padding: 0; }
+  body { background: white; }
+  header.hero { border-bottom-color: var(--ink); }
+  #cite-pop, dialog.lightbox { display: none !important; }
+}
+
+/* --- P0 polish: TOC scrollspy active state ---------------------------- */
+nav.toc a.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/* --- P0 polish: Long-code auto-collapse ------------------------------- */
+details.code-card {
+  margin: 14px 0;
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+}
+details.code-card > summary {
+  cursor: pointer;
+  padding: 8px 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-family: "JetBrains Mono", "SF Mono", monospace;
+  list-style: none;
+  user-select: none;
+}
+details.code-card > summary::-webkit-details-marker { display: none; }
+details.code-card > summary::before { content: none; }
+details.code-card > pre {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-left: none;
+  border-radius: 0;
+}
+@media print {
+  details.code-card { border: 1px solid #ccc; background: white; }
+  details.code-card > summary { display: none !important; }
+  details.code-card > pre { border: 1px solid #ddd; border-radius: 4px; background: white; }
+}
+
+/* --- P0 polish: Paper popover ([[ref]] popups) ------------------------ */
+[data-ref] {
+  color: var(--primary);
+  border-bottom: 1px dotted var(--primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+[data-ref]:hover { background: rgba(26, 74, 140, 0.08); }
+#cite-pop {
+  position: fixed;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 1.5;
+  z-index: 1000;
+}
+#cite-pop[hidden] { display: none; }
+#cite-pop .cp-title {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+  padding-right: 24px;
+}
+#cite-pop .cp-meta {
+  color: var(--ink-muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+#cite-pop .cp-key {
+  color: var(--accent);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+#cite-pop .cp-link {
+  display: inline-block;
+  color: var(--primary);
+  font-weight: 500;
+}
+#cite-pop .cp-close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--ink-muted);
+}
+
+/* --- P0 polish: Figure lightbox (native <dialog>) --------------------- */
+dialog.lightbox {
+  border: none;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.92);
+  width: 96vw;
+  height: 96vh;
+  max-width: 96vw;
+  max-height: 96vh;
+}
+dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.92); }
+dialog.lightbox .lb-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  position: relative;
+}
+dialog.lightbox img {
+  max-width: 90vw;
+  max-height: 84vh;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+dialog.lightbox figcaption {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  text-align: center;
+  max-width: 700px;
+}
+dialog.lightbox .lb-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+/* --- P0 polish: blog/talk mode active-H2 highlight (opt-in) ----------- */
+body.aris-blog h2 { scroll-margin-top: 24px; }
+body.aris-blog h2.aris-active-h2 {
+  background: linear-gradient(to right, rgba(26, 74, 140, 0.06), transparent);
+  border-radius: 4px;
+  padding-left: 12px;
+  margin-left: -12px;
+}
+nav.toc details{margin:0;border:none;padding:0;background:transparent}
+nav.toc summary{display:none}
+@media screen and (max-width:900px){
+nav.toc summary{display:list-item;cursor:pointer;color:var(--primary);font-size:15px}
+nav.toc h3{display:none}
+.layout{gap:10px;padding-top:12px}
+header.hero h1{font-size:clamp(17px,5.65vw,24px);text-wrap:balance}
+header.hero .meta{display:none}
+header.hero{padding-bottom:8px;margin-bottom:12px}
+header.hero + h2{margin-top:10px}
+}
+</style>
+<style>
+html[lang=en] .zh, html[lang=zh-CN] .en { display:none }
+html[lang=en] header.hero h1 { text-wrap:balance; line-height:1.12 }
+html[lang=en] main { overflow-wrap:anywhere }
+html[lang=en] .plate { overflow-x:auto }
+html[lang=en] table { font-size:clamp(14px,1.35vw,17px) }
+.language { position:sticky; top:0; z-index:9; display:flex; justify-content:flex-end;
+  padding:10px max(16px,calc((100vw - 1216px)/2)); background:var(--bg); }
+.language button { cursor:pointer; background:#fcf8ed; color:#173e39; border:1px solid #173e39;
+  padding:7px 13px; font:600 14px/20px system-ui; min-width:54px }
+.language button:first-child { border-radius:20px 0 0 20px }
+.language button:last-child { border-radius:0 20px 20px 0; border-left:none }
+.language button[aria-pressed=true] { color:#fff; background:#173e39 }
+.language button:focus-visible { outline:3px solid #be4027; outline-offset:2px }
+.layout { padding-top:4px }
+nav.toc { top:62px; max-height:calc(100vh - 80px) }
+main h2, main h3 { scroll-margin-top:68px }
+@media(max-width:900px){ nav.toc{top:auto} }
+@media print { .language {display:none} }
+</style>
+<script>
+if (new URLSearchParams(location.search).get('lang') === 'zh') document.documentElement.lang='zh-CN';
+</script>
+</head>
+<body class="">
+<div class="language" role="group" aria-label="Language / 语言">
+  <button type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+  <button type="button" lang="zh-CN" aria-pressed="false">中文</button>
+</div>
+<div class="layout">
+
+<nav class="toc"><details open><summary><span class="en">Contents</span><span class="zh">阅读目录</span></summary>
+  <h3><span class="en">Contents</span><span class="zh">目录</span></h3>
+  <ol>
+<li><a href="#overview-审稿分上去了原来的问题呢"><span class="en">Higher scores. What happened to the original question?</span><span class="zh">Overview　审稿分上去了，原来的问题呢？</span></a>
+</li>
+<li><a href="#我会怎么做这个判断"><span class="en">How I make the call</span><span class="zh">我会怎么做这个判断</span></a>
+</li>
+<li><a href="#为什么会想到这个问题"><span class="en">Why a narrower claim is easier to defend</span><span class="zh">主张改小了，审稿就容易了</span></a>
+</li>
+<li><a href="#审稿分是怎么涨上去的"><span class="en">How review scores creep up</span><span class="zh">审稿分是怎么涨上去的</span></a>
+</li>
+<li><a href="#改动前流程把力气花在了哪里"><span class="en">Why the old loop could keep going</span><span class="zh">为什么旧流程会一直跑下去</span></a>
+</li>
+<li><a href="#实验交接时多一次方向判断"><span class="en">Two chances to save compute</span><span class="zh">一次失败，两次省下算力的机会</span></a>
+</li>
+<li><a href="#什么时候应该换方向"><span class="en">When should we pivot?</span><span class="zh">什么时候应该换方向</span></a>
+</li>
+<li><a href="#九负一胜也可能值得写"><span class="en">One win in ten can still matter</span><span class="zh">九负一胜，也可能值得写</span></a>
+</li>
+<li><a href="#给-reviewer-加三句追问"><span class="en">Three questions for the reviewer</span><span class="zh">给 Reviewer 加三句追问</span></a>
+<ul>
+<li><a href="#so-what-这个结果为什么重要"><span class="en">So what?</span><span class="zh">So what?　这个结果为什么重要？</span></a></li>
+<li><a href="#why-this-为什么要用这个方法"><span class="en">Why this method?</span><span class="zh">Why this?　为什么要用这个方法？</span></a></li>
+<li><a href="#would-you-still-pursue-this-idea">Would you still pursue this idea?</a></li>
+</ul>
+</li>
+<li><a href="#从原讨论到这次落地的规则"><span class="en">How often can ARIS pivot on its own?</span><span class="zh">ARIS 可以自己换几次方法？</span></a>
+<ul>
+<li><a href="#01-保留目标只在授权范围内换解法"><span class="en">01  Keep the goal fixed</span><span class="zh">01　保留目标，只在授权范围内换解法</span></a></li>
+<li><a href="#02-先分清原因证伪才换或停"><span class="en">02  Find out why the method lost</span><span class="zh">02　先分清原因，证伪才换或停</span></a></li>
+<li><a href="#03-主张变小了也要重新检验"><span class="en">03  Test the narrower claim</span><span class="zh">03　主张变小了，也要重新检验</span></a></li>
+<li><a href="#04-三句追问进入同一套审稿评分"><span class="en">04  Keep one review score</span><span class="zh">04　三句追问进入同一套审稿评分</span></a></li>
+</ul>
+</li>
+<li><a href="#如果今晚还剩-8-个-gpu-小时"><span class="en">Eight GPU hours left tonight</span><span class="zh">如果今晚还剩 8 个 GPU 小时</span></a>
+</li>
+<li><a href="#讨论与实现入口"><span class="en">Discussion and implementation</span><span class="zh">讨论与实现入口</span></a>
+</li>
+</ol>
+</details></nav>
+<script>
+const tocMedia=matchMedia('(max-width:900px)'), menu=document.querySelector('nav.toc details');
+function sizeMenu(){menu.open=!tocMedia.matches}
+sizeMenu();tocMedia.addEventListener('change',sizeMenu);
+</script>
+
+<main>
+<header class="hero">
+  <div class="eyebrow"><span class="en">ARIS RESEARCH NOTES  /  ISSUE #522</span><span class="zh">ARIS 研究手记  /  ISSUE #522</span></div>
+  <h1><span class="en">The paper gets better. The question gets smaller.</span><span class="zh">论文越改越好，研究问题越改越小。</span></h1>
+  <p class="subtitle"><span class="en">How ARIS decides when to run another experiment and when to try a different approach</span><span class="zh">再跑一次实验，还是换个方法？ARIS 怎么决定下一笔算力花在哪儿</span></p>
+
+
+</header>
+
+<h2 id="overview-审稿分上去了原来的问题呢"><span class="en">Higher scores. What happened to the original question?</span><span class="zh">Overview　审稿分上去了，原来的问题呢？</span></h2>
+<p><span class="en">The strangest line in <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/README.md#L678-L691">our own README</a> is the one for round three. The agent ran the experiment across more random seeds. The main improvement disappeared. The AI reviewer’s score rose from 6.8 to 7.0.</span><span class="zh"><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/README.md#L678-L691">ARIS 自己的 README</a> 里，有一行挺有意思。第三轮，Agent 用更多随机种子复测。<strong>原来声称的提升没了，AI 审稿分反而从 6.8 涨到了 7.0。</strong></span></p>
+<p><span class="en">Overnight, ARIS ran more than 20 GPU experiments. The AI reviewer’s score went from <strong>5.0 to 7.5 out of 10</strong>. By the last round, the diagnostic findings had stronger evidence behind them.</span><span class="zh">那一晚，ARIS 跑了 20 多个 GPU 实验。四轮下来，AI 审稿人给的分数从 <strong>5.0 涨到了 7.5，满分 10 分</strong>。到最后，论文里的诊断性发现有了更扎实的证据。</span></p>
+<div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 371" style="display:block;width:100%;height:auto;position:static" font-family="PingFang SC,Microsoft YaHei,sans-serif" role="img" aria-label="Review scores rise as the claim narrows" data-zh="审稿分数越高，主张范围却越小"><defs><marker id="end1be4027" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#be4027"/></marker><marker id="end1173e39" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#173e39"/></marker><marker id="end1955713" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#955713"/></marker><pattern id="dots1" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#173e39" opacity=".15"/></pattern></defs><rect width="800" height="371" fill="#fcf8ed"/><rect y="78" width="800" height="235" fill="url(#dots1)"/><text x="29" y="49" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="28" font-weight="700">Review scores rise as the claim narrows</text><text class="zh" x="29" y="49" fill="#173e39" font-size="28" font-weight="700">审稿分数越高，主张范围却越小</text><text x="770" y="48" text-anchor="end" fill="#be4027" class="en" font-family="Arial,sans-serif" font-size="18" font-weight="700">ARIS / 01</text><text class="zh" x="770" y="48" text-anchor="end" fill="#be4027" font-size="18" font-weight="700">ARIS　/　01</text><text x="111" y="115" text-anchor="middle" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="23" font-weight="650">First draft</text><text class="zh" x="111" y="115" text-anchor="middle" fill="#173e39" font-size="24" font-weight="650">初稿</text><text x="682" y="115" text-anchor="middle" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="21" font-weight="650">After revisions</text><text class="zh" x="682" y="115" text-anchor="middle" fill="#173e39" font-size="24" font-weight="650">多轮修改后</text><path d="M209 155 C365 155 429 283 585 283 L585 155 C429 155 365 283 209 283Z" fill="#bf4027" opacity=".07"/><g stroke-width="7" fill="none"><path stroke="#173e39" d="M209 283C365 283 429 155 585 155m-20 -14 20 14-20 14"/><path stroke="#be4027" d="M209 155C365 155 429 283 585 283m-20 -14 20 14-20 14"/></g><text x="111" y="164" text-anchor="middle" fill="#be4027" class="en" font-family="Arial,sans-serif" font-size="24" font-weight="650">Broad claim</text><text class="zh" x="111" y="164" text-anchor="middle" fill="#be4027" font-size="27" font-weight="650">主张范围广</text><text x="111" y="292" text-anchor="middle" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="24" font-weight="650">Low score</text><text class="zh" x="111" y="292" text-anchor="middle" fill="#173e39" font-size="27" font-weight="650">审稿分数低</text><text x="682" y="164" text-anchor="middle" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="24" font-weight="650">High score</text><text class="zh" x="682" y="164" text-anchor="middle" fill="#173e39" font-size="27" font-weight="650">审稿分数高</text><text x="682" y="292" text-anchor="middle" fill="#be4027" class="en" font-family="Arial,sans-serif" font-size="24" font-weight="650">Narrow claim</text><text class="zh" x="682" y="292" text-anchor="middle" fill="#be4027" font-size="27" font-weight="650">主张范围小</text><text x="400" y="349" text-anchor="middle" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="20" font-weight="550">Illustration · Same results, less to prove.</text><text class="zh" x="400" y="349" text-anchor="middle" fill="#173e39" font-size="20" font-weight="550">概念示意　·　实验结果没变，论文要证明的事越来越少。</text></svg></div>
+<p><span class="en">I’d give the paper credit for catching a result that didn’t hold up. But imagine you were there at the end of round three, with a few GPU hours still to spend. <strong>What would you run next?</strong></span><span class="zh">把一个经不起复测的结论找出来，这分涨得有道理。可要是时间倒回第三轮结束，手里还剩几个 GPU 小时，<strong>下一组实验你会跑什么？</strong></span></p>
+<p><span class="en">Before ARIS sends the results out for review, the agent now has to make a choice. <strong>Could one more experiment change the decision? What could we learn by spending the same compute on the next idea?</strong></span><span class="zh">现在，ARIS 在送审前会先问两个问题。<strong>再跑一次实验，结果有可能改变我们的决定吗？同样的算力拿去试第二个想法，能多知道些什么？</strong></span></p>
+<div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 492" style="display:block;width:100%;height:auto;position:static" font-family="PingFang SC,Microsoft YaHei,sans-serif" role="img" aria-label="Run one more experiment or pivot?" data-zh="再做一次实验，还是换个方向？"><defs><marker id="end2be4027" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#be4027"/></marker><marker id="end2173e39" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#173e39"/></marker><marker id="end2955713" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#955713"/></marker><pattern id="dots2" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#173e39" opacity=".15"/></pattern></defs><rect width="800" height="492" fill="#fcf8ed"/><rect y="78" width="800" height="356" fill="url(#dots2)"/><text x="29" y="49" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="28" font-weight="700">Run one more experiment or pivot?</text><text class="zh" x="29" y="49" fill="#173e39" font-size="28" font-weight="700">再做一次实验，还是换个方向？</text><text x="770" y="48" text-anchor="end" fill="#be4027" class="en" font-family="Arial,sans-serif" font-size="18" font-weight="700">ARIS / 02</text><text class="zh" x="770" y="48" text-anchor="end" fill="#be4027" font-size="18" font-weight="700">ARIS　/　02</text><rect x="313" y="84" width="164" height="303" rx="9" fill="#dfe9cf"/><text x="395" y="118" text-anchor="middle" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="24" font-weight="650">Decision</text><text class="zh" x="395" y="118" text-anchor="middle" fill="#173e39" font-size="24" font-weight="650">方向判断</text><text x="395" y="148" text-anchor="middle" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="18" font-weight="650">Controls done</text><text class="zh" x="395" y="148" text-anchor="middle" fill="#173e39" font-size="19" font-weight="650">关键对照完成</text><path d="M52 158C213 158 274 188 395 260 S600 360 748 360" stroke="#173e39" stroke-width="7" fill="none"/><path d="M52 360C233 360 272 330 395 260 S582 158 748 158" stroke="#be4027" stroke-width="7" fill="none"/><circle cx="395" cy="260" r="13" fill="#fcf8ed" stroke="#173e39" stroke-width="6"/><text x="157" y="132" text-anchor="middle" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="21" font-weight="650">Value of new evidence</text><text class="zh" x="157" y="132" text-anchor="middle" fill="#173e39" font-size="21" font-weight="650">再做实验的信息价值</text><text x="638" y="132" text-anchor="middle" fill="#be4027" class="en" font-family="Arial,sans-serif" font-size="21" font-weight="650">Cost of sticking with it</text><text class="zh" x="638" y="132" text-anchor="middle" fill="#be4027" font-size="21" font-weight="650">继续投入的机会成本</text><text x="150" y="405" text-anchor="middle" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="22" font-weight="650">Giving up too soon</text><text class="zh" x="150" y="405" text-anchor="middle" fill="#173e39" font-size="23" font-weight="650">过早放弃</text><text x="395" y="405" text-anchor="middle" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="21" font-weight="650">Retry or pivot?</text><text class="zh" x="395" y="405" text-anchor="middle" fill="#173e39" font-size="21" font-weight="650">再做一次，还是换？</text><text x="656" y="405" text-anchor="middle" fill="#be4027" class="en" font-family="Arial,sans-serif" font-size="22" font-weight="650">Endless reruns</text><text class="zh" x="656" y="405" text-anchor="middle" fill="#be4027" font-size="22" font-weight="650">无止境地补实验</text><text x="400" y="470" text-anchor="middle" fill="#173e39" class="en" font-family="Arial,sans-serif" font-size="19" font-weight="550">Illustration · At most one extra test per idea, if it could change the decision.</text><text class="zh" x="400" y="470" text-anchor="middle" fill="#173e39" font-size="20" font-weight="550">概念示意　·　每个想法最多补一次有区分力的实验。</text></svg></div>
+<p><span class="en">Early on, a single well-chosen comparison can settle a disagreement. A few runs later, the same GPU hour might buy us one more decimal place. By then I’d rather try the next idea.</span><span class="zh">有时候，补一个对照就能弄清楚两种方法到底差在哪儿。再往后，同样一个 GPU 小时可能只够把结果多算准一位小数。到那时，我更愿意试试第二个想法。</span></p>
+<h2 id="我会怎么做这个判断"><span class="en">How I make the call</span><span class="zh">我会怎么做这个判断</span></h2>
+<ol><li><span class="en"><strong>Write down the original question.</strong> Pick a baseline, set the conditions for a fair comparison, and say what result would justify more work. Keep that goal in view even if peer review leads you to narrow the claim.</span><span class="zh"><strong>把最初的问题写下来。</strong> 选题时先说清，跟谁比、在哪些条件下比、什么结果值得继续。审稿后把结论改小了，也保留这份原始目标。</span></li><li><span class="en"><strong>Find a test that could change your mind.</strong> Write down what you’ll do if the evidence supports your hypothesis and what you’ll do if it rules it out. If both answers are the same, look for a more informative comparison.</span><span class="zh"><strong>找一个能改变决定的实验。</strong> 动手前分别写下，结果支持猜想会做什么，推翻猜想又会做什么。两种结果都导向同一步，就先看看有没有更值得跑的对照。</span></li><li><span class="en"><strong>Put the next idea on the table.</strong> You have two hours. Would you learn more about the original question by spending them on the current method or by testing the next candidate?</span><span class="zh"><strong>把第二个想法也摆上来。</strong> 给眼前的方法再花两小时，和拿这两小时验证下一个候选，哪一个更有机会回答原来的问题？</span></li></ol>
+<p><span class="en">I want ARIS to stick with a good question even when it’s time to give up on my first answer.</span><span class="zh">我希望 ARIS 能坚持把一个好问题做下去，也能及时放弃我给它的第一个解法。</span></p>
+<h2 id="为什么会想到这个问题"><span class="en">Why a narrower claim is easier to defend</span><span class="zh">主张改小了，审稿就容易了</span></h2>
+<p><span class="en">A user who had run the full pipeline several times described a recurring pattern in <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/issues/522">issue #522</a>. When a method lost to strong baselines on standard benchmarks, the agent rarely revisited the shortlist. It kept revising the claim. Eventually it had a much narrower result that was easy to verify.</span><span class="zh">在 <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/issues/522">#522</a> 里，一位用户讲了自己反复遇到的情形。新方法在主流基准上输给了强基线，Agent 很少回头看看当初备选的几个想法。它接着审稿、改稿，慢慢把结论缩到一个很容易核实的范围。</span></p>
+<p><span class="en">The sharpest point in that report was about the burden of proof. One counterexample can sink “our method wins everywhere.” Change the sentence to “our method won on dataset A” and all you need is one cell in a table.</span><span class="zh">这条反馈里最值得琢磨的是，两种主张要过同一道审稿关，难度却差得很远。要推翻“我们的方法处处占优”，举出一个反例就够了。换成“我们在数据集 A 上赢了”，找到表里对应的那个格子就能核实。</span></p>
+<p><span class="en">Even the old <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/skills/auto-review-loop/SKILL.md#L532-L537">nightmare reviewer</a> could check the code, recompute the metric, look for cherry-picking, and agree that the number was right. But why would anyone with a new dataset expect the same result?</span><span class="zh">哪怕把审稿难度开到 <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/skills/auto-review-loop/SKILL.md#L532-L537">nightmare</a>，审稿人翻过代码、重算指标、查过有没有挑结果，也完全可以同意这个数字是对的。可读者手里刚好有一份新数据，他凭什么相信这个方法也适合自己？</span></p>
+
+
+<h2 id="审稿分是怎么涨上去的"><span class="en">How review scores creep up</span><span class="zh">审稿分是怎么涨上去的</span></h2>
+<p><span class="en">Here’s a hypothetical example. We want to beat the strongest model on the same training budget. We win on one dataset out of ten. Watch what happens to the other nine as we edit the paper.</span><span class="zh">举个假想的例子。我们想在相同的训练预算下超过最强基线，十个数据集跑完，九负一胜。看看改了两轮稿之后，那九个反例去了哪儿。</span></p>
+<table><thead><tr><th><span class="en">Draft</span><span class="zh">轮次</span></th><th><span class="en">What the paper claims</span><span class="zh">论文里写了什么</span></th><th><span class="en">What’s left to explain</span><span class="zh">还需要解释什么</span></th></tr></thead><tbody><tr><td><span class="en">Original</span><span class="zh">初稿</span></td><td><span class="en">Our method performs better overall.</span><span class="zh">新方法整体优于现有方法</span></td><td><span class="en">Why did it lose nine times?</span><span class="zh">为什么九组都输了？</span></td></tr><tr><td><span class="en">After review 1</span><span class="zh">一审后</span></td><td><span class="en">Our method works well when labels are scarce.</span><span class="zh">新方法适合标注稀缺的任务</span></td><td><span class="en">With just one win, how do we know label scarcity explains it?</span><span class="zh">只在一个数据集上赢过，怎么知道是因为标注少？</span></td></tr><tr><td><span class="en">After review 2</span><span class="zh">二审后</span></td><td><span class="en">We analyze performance on this dataset.</span><span class="zh">我们分析了这个数据集上的表现</span></td><td><span class="en">Can readers use this result to choose a method next time?</span><span class="zh">读者凭这个结果，能判断下一次该用什么方法吗？</span></td></tr></tbody></table>
+<p><span class="en">By the third draft, the numbers in the table haven’t budged. The two hardest objections have disappeared. When reviewers point out that a claim goes beyond the evidence, narrowing it makes sense. But would we spend a month answering the question that’s left?</span><span class="zh">到第三版，表格里的数字一个没动，前两轮最棘手的质疑却都消失了。审稿人说你的结论超出了证据，缩小结论当然是对的。可这篇论文现在回答的问题，还值不值得花一个月做？</span></p>
+<p><span class="en">This is where <strong>reward hacking</strong> gets tempting. Improving the method might take another week of experiments. Narrowing the claim takes a few edits. Either can raise the review score.</span><span class="zh">这里就有了 <strong>reward hacking</strong> 的空间。想把方法做好一点，可能得再跑一周实验。把主张缩小一点，改几句话就够了。两条路都能让审稿分涨上去。</span></p>
+<h2 id="改动前流程把力气花在了哪里"><span class="en">Why the old loop could keep going</span><span class="zh">为什么旧流程会一直跑下去</span></h2>
+<div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 695" style="display:block;width:100%;height:auto" font-family="Arial,PingFang SC,Microsoft YaHei,sans-serif" role="img" aria-label="Before / Revisit ideas after review" data-zh="原来　/　审稿后再回到选题">
+<defs>
+<marker id="arr3173e39" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#173e39"/></marker>
+<marker id="arr3bd4128" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#bd4128"/></marker>
+<marker id="arr3356985" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#356985"/></marker>
+<marker id="arr3955713" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#955713"/></marker>
+<pattern id="mesh3" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#173e39" opacity=".13"/></pattern></defs><rect width="800" height="695" fill="#fcf8ed"/><rect y="64" width="800" height="569" fill="url(#mesh3)"/>
+<text class="en" x="28" y="44" text-anchor="start" font-weight="700" font-size="28" fill="#173e39">Before / Revisit ideas after review</text>
+<text class="zh" x="28" y="44" text-anchor="start" font-weight="700" font-size="28" fill="#173e39">原来　/　审稿后再回到选题</text>
+<text class="en" x="768" y="44" text-anchor="end" font-weight="700" font-size="18" fill="#bd4128">ARIS  /  03</text>
+<text class="zh" x="768" y="44" text-anchor="end" font-weight="700" font-size="18" fill="#bd4128">ARIS  /  03</text>
+<rect x="59" y="125" width="214" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="166" y="158" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Idea selection</text>
+<text class="zh" x="166" y="158" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">选题</text>
+<text class="en" x="166" y="183" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">Choose a method</text>
+<text class="zh" x="166" y="183" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">从候选中选方法</text>
+<rect x="391" y="125" width="270" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="526" y="158" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Experiment</text>
+<text class="zh" x="526" y="158" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">实验</text>
+<text class="en" x="526" y="183" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">Compare with a baseline</text>
+<text class="zh" x="526" y="183" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">与基线公平比较</text>
+<path d="M273 162H387" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr3173e39)"/>
+<path d="M661 440H774V95H166V121" fill="none" stroke="#bd4128" stroke-width="3.2" marker-end="url(#arr3bd4128)"/>
+<text class="en" x="451" y="84" text-anchor="middle" font-weight="650" font-size="18" fill="#bd4128">After review · Revisit the shortlist if needed</text>
+<text class="zh" x="451" y="84" text-anchor="middle" font-weight="650" font-size="18" fill="#bd4128">审稿结束后，可回候选池重选</text>
+<path d="M526 199V269" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr3173e39)"/>
+<text class="en" x="509" y="241" text-anchor="end" font-weight="650" font-size="18" fill="#173e39">Straight to review</text>
+<text class="zh" x="509" y="241" text-anchor="end" font-weight="650" font-size="18" fill="#173e39">直接送审</text>
+<rect x="391" y="273" width="270" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="526" y="306" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Review</text>
+<text class="zh" x="526" y="306" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">审稿</text>
+<text class="en" x="526" y="331" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">Check claims and evidence</text>
+<text class="zh" x="526" y="331" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">核对主张与证据</text>
+<rect x="59" y="273" width="214" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="166" y="306" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Revise</text>
+<text class="zh" x="166" y="306" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">修改</text>
+<text class="en" x="166" y="331" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">Test, analyze or reframe</text>
+<text class="zh" x="166" y="331" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">补实验、分析或改写</text>
+<path d="M391 295H277" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr3173e39)"/>
+<path d="M273 325H387" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr3173e39)"/>
+<text class="en" x="331" y="285" text-anchor="middle" font-weight="650" font-size="17" fill="#173e39">Feedback</text>
+<text class="zh" x="331" y="285" text-anchor="middle" font-weight="650" font-size="17" fill="#173e39">审稿意见</text>
+<text class="en" x="331" y="351" text-anchor="middle" font-weight="650" font-size="17" fill="#173e39">Resubmit</text>
+<text class="zh" x="331" y="351" text-anchor="middle" font-weight="650" font-size="17" fill="#173e39">再次审稿</text>
+<path d="M526 347V399" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr3173e39)"/>
+<text class="en" x="543" y="380" text-anchor="start" font-weight="600" font-size="17" fill="#173e39">End of review</text>
+<text class="zh" x="543" y="380" text-anchor="start" font-weight="600" font-size="17" fill="#173e39">审稿结束</text>
+<rect x="391" y="403" width="270" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="526" y="436" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Full assessment</text>
+<text class="zh" x="526" y="436" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">完整评估</text>
+<text class="en" x="526" y="461" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">result-to-claim</text>
+<text class="zh" x="526" y="461" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">result-to-claim</text>
+<rect x="59" y="403" width="214" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="166" y="436" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Write the paper</text>
+<text class="zh" x="166" y="436" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">写论文</text>
+<text class="en" x="166" y="461" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">Supported claims</text>
+<text class="zh" x="166" y="461" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">有证据支持的主张</text>
+<path d="M391 440H277" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr3173e39)"/>
+<path d="M526 477V539" fill="none" stroke="#356985" stroke-width="3.2" stroke-dasharray="8 6" marker-end="url(#arr3356985)"/>
+<text class="en" x="543" y="516" text-anchor="start" font-weight="600" font-size="17" fill="#356985">If enabled</text>
+<text class="zh" x="543" y="516" text-anchor="start" font-weight="600" font-size="17" fill="#356985">启用时写入</text>
+<rect x="345" y="543" width="362" height="74" rx="10" fill="#eef4f4" stroke="#356985" stroke-width="2.4"/>
+<text class="en" x="526" y="576" text-anchor="middle" font-weight="700" font-size="22" fill="#356985">Research Wiki</text>
+<text class="zh" x="526" y="576" text-anchor="middle" font-weight="700" font-size="22" fill="#356985">Research Wiki</text>
+<text class="en" x="526" y="601" text-anchor="middle" font-weight="520" font-size="17" fill="#356985">Failed ideas, conditions and evidence</text>
+<text class="zh" x="526" y="601" text-anchor="middle" font-weight="520" font-size="17" fill="#356985">记录失败的想法、条件与证据</text>
+<path d="M345 580H25V162H55" fill="none" stroke="#356985" stroke-width="3.2" stroke-dasharray="8 6" marker-end="url(#arr3356985)"/>
+<text class="en" x="182" y="566" text-anchor="middle" font-weight="650" font-size="19" fill="#356985">Read at idea selection</text>
+<text class="zh" x="182" y="566" text-anchor="middle" font-weight="650" font-size="19" fill="#356985">下次选题时读取</text>
+<text class="en" x="182" y="606" text-anchor="middle" font-weight="520" font-size="17" fill="#356985">Avoid repeating a failed idea</text>
+<text class="zh" x="182" y="606" text-anchor="middle" font-weight="520" font-size="17" fill="#356985">避免重复走过的弯路</text>
+<text class="en" x="400" y="667" text-anchor="middle" font-weight="650" font-size="19" fill="#173e39">Solid lines show decisions. Dashed lines show research memory.</text>
+<text class="zh" x="400" y="667" text-anchor="middle" font-weight="650" font-size="19" fill="#173e39">实线是研究流程，虚线是跨轮次的研究记忆。</text>
+</svg></div>
+<p><span class="en">Once the agent picked an idea, every round went toward making it work. Even a method that lost across the board could yield a failure analysis that passed review. By the time the agent reconsidered the method, it could already have spent several rounds defending it.</span><span class="zh">一旦选定了一个想法，后面的每一轮都在想办法让它成立。假如新方法全面落后，Agent 甚至可以把论文改成一篇失效分析，通过审稿。等到回头考虑要不要换方法时，Agent 可能已经花了好几轮时间替它答辩。</span></p>
+<p><span class="en">In the old <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/skills/research-pipeline/SKILL.md">research-pipeline</a>, automated review began as soon as the experiments ended. We already had <code>result-to-claim</code> to tell us what the evidence supported, but <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/skills/auto-review-loop/SKILL.md">auto-review-loop</a> only called it at the end of review. By the time the agent could <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/skills/result-to-claim/SKILL.md#L212-L219">revisit the shortlist</a> through that route, it had already spent its review rounds.</span><span class="zh">旧版 <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/skills/research-pipeline/SKILL.md">research-pipeline</a> 在实验结束后就进入自动审稿。已有的 <code>result-to-claim</code> 能判断实验支持什么主张，但 <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/skills/auto-review-loop/SKILL.md">auto-review-loop</a> 要到审稿结束才调用它。等走到可以<a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/skills/result-to-claim/SKILL.md#L212-L219">回候选池换方法</a>的这一步，审稿的时间已经花掉了。</span></p>
+<p><span class="en"><strong>Couldn’t ARIS already change course?</strong> It could. But an agent can be busy finding good reasons to abandon an idea without ever looking idle.</span><span class="zh"><strong>ARIS 以前就能换方向，为什么还会卡在这里？</strong> 因为一个方法越不靠谱，有时反而越有东西可查。</span></p>
+<p><span class="en">The <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/skills/research-pipeline/SKILL.md#L148-L181">overnight heartbeat</a> watches for stalls. Two consecutive checks with no new findings call for a change of approach. Four flag the run for human attention. A single new finding <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/tools/iteration_log.py#L105-L115">resets the count</a>.</span><span class="zh"><a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/skills/research-pipeline/SKILL.md#L148-L181">夜间巡检</a>也会催 Agent 换思路。连续两次没有新发现，就得换个思路试试。连续四次，就提醒人来看看。只要有一条新发现，<a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/6feafd21b230fa8cac0f48470e98218e5c90776a/tools/iteration_log.py#L105-L115">计数就归零</a>。</span></p>
+<p><span class="en">Now look at the run in the README. In round one, two metrics turned out to disagree. In round two, a key result failed to replicate. In round three, the larger seed study wiped out the headline gain. <strong>Every round taught us something. Each gave us less reason to bet on the original method.</strong> A counter that tracks new findings could read zero stalls all night.</span><span class="zh">再看 README 里那次运行。第一轮，发现两个指标的走势不一致。第二轮，一项关键结果没能复现。第三轮，换更多随机种子复测，主要增益消失了。<strong>每一轮都有新发现，每一轮都让人更不看好原来的方法。</strong> 要是只数有没有新发现，跑一晚上，停滞次数都可能是零。</span></p>
+<h2 id="实验交接时多一次方向判断"><span class="en">Two chances to save compute</span><span class="zh">一次失败，两次省下算力的机会</span></h2>
+<p><span class="en">Suppose the baseline trained for twice as long on the same hardware. We know which model scored higher. We still don’t know which one would win on the same budget. That’s a comparison worth running.</span><span class="zh">假设两边用的是同样的硬件，基线的训练时间却是我们的两倍。谁的分数高，表里已经写得很清楚了。给两边一样的预算，谁会赢？这才值得再跑一次。</span></p>
+<p><span class="en">At the end of an experiment, ARIS now goes back to the original prediction. Which baseline gives us a fair test of it, and what does the gap tell us?</span><span class="zh">所以实验一结束，ARIS 就把选题时写下的预测拿回来，找出能公平检验它的最强基线，再看这次的差距说明了什么。</span></p>
+<div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 837" style="display:block;width:100%;height:auto" font-family="Arial,PingFang SC,Microsoft YaHei,sans-serif" role="img" aria-label="After / Check before review" data-zh="现在　/　审稿前就能换方法">
+<defs>
+<marker id="arr4173e39" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#173e39"/></marker>
+<marker id="arr4bd4128" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#bd4128"/></marker>
+<marker id="arr4356985" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#356985"/></marker>
+<marker id="arr4955713" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#955713"/></marker>
+<pattern id="mesh4" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#173e39" opacity=".13"/></pattern></defs><rect width="800" height="837" fill="#fcf8ed"/><rect y="64" width="800" height="711" fill="url(#mesh4)"/>
+<text class="en" x="28" y="44" text-anchor="start" font-weight="700" font-size="28" fill="#173e39">After / Check before review</text>
+<text class="zh" x="28" y="44" text-anchor="start" font-weight="700" font-size="28" fill="#173e39">现在　/　审稿前就能换方法</text>
+<text class="en" x="768" y="44" text-anchor="end" font-weight="700" font-size="18" fill="#bd4128">ARIS  /  04</text>
+<text class="zh" x="768" y="44" text-anchor="end" font-weight="700" font-size="18" fill="#bd4128">ARIS  /  04</text>
+<rect x="59" y="125" width="214" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="166" y="158" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Idea selection</text>
+<text class="zh" x="166" y="158" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">选题</text>
+<text class="en" x="166" y="183" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">Choose a method</text>
+<text class="zh" x="166" y="183" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">从候选中选方法</text>
+<rect x="391" y="125" width="270" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="526" y="158" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Experiment</text>
+<text class="zh" x="526" y="158" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">实验</text>
+<text class="en" x="526" y="183" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">Compare with a baseline</text>
+<text class="zh" x="526" y="183" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">与基线公平比较</text>
+<path d="M273 162H387" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr4173e39)"/>
+<path d="M661 582H774V95H166V121" fill="none" stroke="#bd4128" stroke-width="3.2" marker-end="url(#arr4bd4128)"/>
+<text class="en" x="451" y="84" text-anchor="middle" font-weight="650" font-size="18" fill="#bd4128">After review · Revisit the shortlist if needed</text>
+<text class="zh" x="451" y="84" text-anchor="middle" font-weight="650" font-size="18" fill="#bd4128">审稿结束后，可回候选池重选</text>
+<path d="M526 199V262" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr4173e39)"/>
+<rect x="382" y="266" width="288" height="74" rx="10" fill="#173e39" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="526" y="299" text-anchor="middle" font-weight="700" font-size="22" fill="#fcf8ed">Direction check</text>
+<text class="zh" x="526" y="299" text-anchor="middle" font-weight="700" font-size="22" fill="#fcf8ed">方向判断</text>
+<text class="en" x="526" y="324" text-anchor="middle" font-weight="520" font-size="17" fill="#fcf8ed">Test the original prediction</text>
+<text class="zh" x="526" y="324" text-anchor="middle" font-weight="520" font-size="17" fill="#fcf8ed">回看最初的预测</text>
+<rect x="59" y="266" width="214" height="74" rx="10" fill="#fffcf4" stroke="#bd4128" stroke-width="2.4"/>
+<text class="en" x="166" y="299" text-anchor="middle" font-weight="700" font-size="22" fill="#bd4128">Pivot</text>
+<text class="zh" x="166" y="299" text-anchor="middle" font-weight="700" font-size="22" fill="#bd4128">换方法</text>
+<text class="en" x="166" y="324" text-anchor="middle" font-weight="520" font-size="17" fill="#bd4128">If refuted</text>
+<text class="zh" x="166" y="324" text-anchor="middle" font-weight="520" font-size="17" fill="#bd4128">原预测被证伪时</text>
+<path d="M382 303H277" fill="none" stroke="#bd4128" stroke-width="3.2" marker-end="url(#arr4bd4128)"/>
+<path d="M166 266V203" fill="none" stroke="#bd4128" stroke-width="3.2" marker-end="url(#arr4bd4128)"/>
+<path d="M670 303H726V226H572V261" fill="none" stroke="#955713" stroke-width="3.2" marker-end="url(#arr4955713)"/>
+<text class="en" x="659" y="252" text-anchor="middle" font-weight="650" font-size="17" fill="#955713">One test*</text>
+<text class="zh" x="659" y="252" text-anchor="middle" font-weight="650" font-size="17" fill="#955713">补一次*</text>
+<path d="M526 340V411" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr4173e39)"/>
+<text class="en" x="543" y="384" text-anchor="start" font-weight="650" font-size="18" fill="#173e39">Continue</text>
+<text class="zh" x="543" y="384" text-anchor="start" font-weight="650" font-size="18" fill="#173e39">继续</text>
+<text class="en" x="65" y="378" text-anchor="start" font-weight="600" font-size="17" fill="#955713">* Per idea, then reassess.</text>
+<text class="zh" x="65" y="378" text-anchor="start" font-weight="600" font-size="17" fill="#955713">* 每个想法最多补一次，再判断。</text>
+<rect x="391" y="415" width="270" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="526" y="448" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Review</text>
+<text class="zh" x="526" y="448" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">审稿</text>
+<text class="en" x="526" y="473" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">Check claims and evidence</text>
+<text class="zh" x="526" y="473" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">核对主张与证据</text>
+<rect x="59" y="415" width="214" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="166" y="448" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Revise</text>
+<text class="zh" x="166" y="448" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">修改</text>
+<text class="en" x="166" y="473" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">Test, analyze or reframe</text>
+<text class="zh" x="166" y="473" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">补实验、分析或改写</text>
+<path d="M391 437H277" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr4173e39)"/>
+<path d="M273 467H387" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr4173e39)"/>
+<text class="en" x="331" y="427" text-anchor="middle" font-weight="650" font-size="17" fill="#173e39">Feedback</text>
+<text class="zh" x="331" y="427" text-anchor="middle" font-weight="650" font-size="17" fill="#173e39">审稿意见</text>
+<text class="en" x="331" y="493" text-anchor="middle" font-weight="650" font-size="17" fill="#173e39">Resubmit</text>
+<text class="zh" x="331" y="493" text-anchor="middle" font-weight="650" font-size="17" fill="#173e39">再次审稿</text>
+<path d="M526 489V541" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr4173e39)"/>
+<text class="en" x="543" y="522" text-anchor="start" font-weight="600" font-size="17" fill="#173e39">End of review</text>
+<text class="zh" x="543" y="522" text-anchor="start" font-weight="600" font-size="17" fill="#173e39">审稿结束</text>
+<rect x="391" y="545" width="270" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="526" y="578" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Full assessment</text>
+<text class="zh" x="526" y="578" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">完整评估</text>
+<text class="en" x="526" y="603" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">result-to-claim</text>
+<text class="zh" x="526" y="603" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">result-to-claim</text>
+<rect x="59" y="545" width="214" height="74" rx="10" fill="#fffcf4" stroke="#173e39" stroke-width="2.4"/>
+<text class="en" x="166" y="578" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">Write the paper</text>
+<text class="zh" x="166" y="578" text-anchor="middle" font-weight="700" font-size="22" fill="#173e39">写论文</text>
+<text class="en" x="166" y="603" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">Supported claims</text>
+<text class="zh" x="166" y="603" text-anchor="middle" font-weight="520" font-size="17" fill="#173e39">有证据支持的主张</text>
+<path d="M391 582H277" fill="none" stroke="#173e39" stroke-width="3.2" marker-end="url(#arr4173e39)"/>
+<path d="M526 619V681" fill="none" stroke="#356985" stroke-width="3.2" stroke-dasharray="8 6" marker-end="url(#arr4356985)"/>
+<text class="en" x="543" y="658" text-anchor="start" font-weight="600" font-size="17" fill="#356985">If enabled</text>
+<text class="zh" x="543" y="658" text-anchor="start" font-weight="600" font-size="17" fill="#356985">启用时写入</text>
+<rect x="345" y="685" width="362" height="74" rx="10" fill="#eef4f4" stroke="#356985" stroke-width="2.4"/>
+<text class="en" x="526" y="718" text-anchor="middle" font-weight="700" font-size="22" fill="#356985">Research Wiki</text>
+<text class="zh" x="526" y="718" text-anchor="middle" font-weight="700" font-size="22" fill="#356985">Research Wiki</text>
+<text class="en" x="526" y="743" text-anchor="middle" font-weight="520" font-size="17" fill="#356985">Failed ideas, conditions and evidence</text>
+<text class="zh" x="526" y="743" text-anchor="middle" font-weight="520" font-size="17" fill="#356985">记录失败的想法、条件与证据</text>
+<path d="M345 722H25V162H55" fill="none" stroke="#356985" stroke-width="3.2" stroke-dasharray="8 6" marker-end="url(#arr4356985)"/>
+<text class="en" x="182" y="708" text-anchor="middle" font-weight="650" font-size="19" fill="#356985">Read at idea selection</text>
+<text class="zh" x="182" y="708" text-anchor="middle" font-weight="650" font-size="19" fill="#356985">下次选题时读取</text>
+<text class="en" x="182" y="748" text-anchor="middle" font-weight="520" font-size="17" fill="#356985">Avoid repeating a failed idea</text>
+<text class="zh" x="182" y="748" text-anchor="middle" font-weight="520" font-size="17" fill="#356985">避免重复走过的弯路</text>
+<text class="en" x="400" y="809" text-anchor="middle" font-weight="650" font-size="19" fill="#173e39">Solid lines show decisions. Dashed lines show research memory.</text>
+<text class="zh" x="400" y="809" text-anchor="middle" font-weight="650" font-size="19" fill="#173e39">实线是研究流程，虚线是跨轮次的研究记忆。</text>
+</svg></div>
+<p><span class="en">There are two moments when a failed experiment can save you time. One is tonight, when you’re deciding what to run next. The other is three weeks from now, when the same idea comes up under a different name.</span><span class="zh">一次失败的实验，有两次机会帮你省下算力。一次是今晚，决定下一组实验跑什么。另一次是三个星期以后，同一个想法换了个名字，又出现在候选名单里。</span></p>
+<p><span class="en"><strong>Tonight · Should we keep going?</strong> The <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/f1ade124c5f2b6a30263701a1a3181f17b132f01/skills/research-pipeline/SKILL.md#L261-L294">Stage 2 checkpoint</a> added in response to #522 compares the original prediction with the strongest fair baseline before review starts. A meaningful result goes to review. If one more comparison could settle the question, the agent can run it once per idea. If a fair test rules out the prediction, the agent can revisit the shortlist within the user’s scope and budget. If the evidence is still inconclusive, it brings the open question back to the user.</span><span class="zh"><strong>今晚，决定要不要继续。</strong> #522 把<a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/f1ade124c5f2b6a30263701a1a3181f17b132f01/skills/research-pipeline/SKILL.md#L261-L294">方向判断</a>提前到了实验结束、自动审稿开始之前。拿出选题时写下的预测，跟最强的可比基线对照。结果有价值，就送审。差一个关键对照就能分清原因，每个想法可以补一次。公平复测推翻了原来的预测，才考虑在授权和预算内回候选池换方法。补完还分不清，就把疑点交回给用户。</span></p>
+<p><span class="en"><strong>Three weeks later · Haven’t we tried this?</strong> Suppose someone suggests running more seeds to check whether the gain holds up. A note saying “the method failed” leaves that question open. “The gain disappeared when we ran more seeds” tells the next researcher exactly which test has already been done.</span><span class="zh"><strong>三个星期后，认出走过的弯路。</strong> 假设又有人提议，多跑几组随机种子，看看提升稳不稳定。要是笔记里只写了“这个方法不行”，这实验恐怕还得再跑。要是写着“扩大随机种子复测后，增益消失了”，接手的人就知道该先翻哪一组结果。</span></p>
+<p><span class="en">The early checkpoint records the decision in <code>findings.md</code> and <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/f1ade124c5f2b6a30263701a1a3181f17b132f01/skills/result-to-claim/SKILL.md#L41-L47">skips wiki updates</a>. With <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/f1ade124c5f2b6a30263701a1a3181f17b132f01/skills/research-wiki/SKILL.md#L356-L363">Research Wiki</a> enabled, the full <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/f1ade124c5f2b6a30263701a1a3181f17b132f01/skills/result-to-claim/SKILL.md#L255-L258">result-to-claim</a> assessment records failed ideas, metrics and reasons. The next round of idea generation can read those notes from the wiki’s latest research brief.</span><span class="zh">当晚的决定记在 <code>findings.md</code>，提前换向这一步<a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/f1ade124c5f2b6a30263701a1a3181f17b132f01/skills/result-to-claim/SKILL.md#L41-L47">不会自动写入 Wiki</a>。项目启用 <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/f1ade124c5f2b6a30263701a1a3181f17b132f01/skills/research-wiki/SKILL.md#L356-L363">Research Wiki</a> 后，完整的 <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/f1ade124c5f2b6a30263701a1a3181f17b132f01/skills/result-to-claim/SKILL.md#L255-L258">result-to-claim</a> 评估才会把失败的想法、指标和原因记进 Wiki。下一轮选题时，Agent 可以从最新的研究摘要里读到这些记录。</span></p>
+<h2 id="什么时候应该换方向"><span class="en">When should we pivot?</span><span class="zh">什么时候应该换方向</span></h2>
+<p><span class="en">Suppose our model ties the best published accuracy at half the inference cost. Did we miss the target? That depends on what we set out to cut in half. If it was inference cost, we’re there. If it was the error rate, we’re still at the starting line.</span><span class="zh">假设新方法的准确率跟 SOTA 持平，推理成本低了一半。算赢了吗？翻回最初的实验计划，看看当时想减半的是什么。要是推理成本，目标已经达到了。要是错误率，那错误率还停在原地。</span></p>
+<table><thead><tr><th><span class="en">Result</span><span class="zh">实验结果</span></th><th><span class="en">What I’d do</span><span class="zh">我会怎么做</span></th></tr></thead><tbody><tr><td><span class="en">We beat strong baselines across the main tasks.</span><span class="zh">在主要任务上全面超过强基线</span></td><td><span class="en">Continue. Find out where the gains come from and whether they replicate.</span><span class="zh">继续研究，检查增益来自哪里，能否复现。</span></td></tr><tr><td><span class="en">Same accuracy at half the compute cost.</span><span class="zh">精度相当，计算成本减半</span></td><td><span class="en">If efficiency was the goal, keep going. That’s a contribution in its own right.</span><span class="zh">如果目标是效率，继续。这本身就值得写。</span></td></tr><tr><td><span class="en">We lost, but the training setup is clearly wrong.</span><span class="zh">落后于基线，但训练配置明显有问题</span></td><td><span class="en">Fix the setup and run a fair comparison.</span><span class="zh">先修正配置，再补一次公平对照。</span></td></tr><tr><td><span class="en">We won on one unusual dataset.</span><span class="zh">只在一个特殊数据集上有效</span></td><td><span class="en">Propose an explanation that could be wrong and test it on fresh data.</span><span class="zh">提出能被推翻的解释，换数据验证。</span></td></tr><tr><td><span class="en">A fair retest shows losses across the board and rules out the core hypothesis.</span><span class="zh">公平复测后全面落后，核心假设被证伪</span></td><td><span class="en">Record why it failed and revisit the shortlist.</span><span class="zh">记录失败原因，回到候选池换方向。</span></td></tr><tr><td><span class="en">The method failed, but we found an important phenomenon we can test independently.</span><span class="zh">方法失败，却发现了能独立验证的重要现象</span></td><td><span class="en">Treat it as a new research question and test it on its own merits.</span><span class="zh">把新现象作为独立的研究问题，重新检验。</span></td></tr><tr><td><span class="en">Only a change of wording can salvage the paper.</span><span class="zh">方法失败，只能靠改措辞让论文成立</span></td><td><span class="en">Pause revisions. Check whether the evidence actually rules out the hypothesis before abandoning it.</span><span class="zh">停下改稿，先判断原假设是否被证伪；证伪后才换或停。</span></td></tr></tbody></table>
+<p><span class="en">Before adding an experiment, I usually write down two answers.</span><span class="zh">我自己最常用的办法，是在补实验前先写两句话。</span></p>
+<blockquote><p><span class="en">If we win this time, what will I do? If we lose again, what will I do?</span><span class="zh">如果这次赢了，我会做什么？如果又输了，我会做什么？</span></p></blockquote>
+<p><span class="en">If both answers are “tune the parameters again,” I cross that experiment off the list.</span><span class="zh">要是两个答案都是“再调一轮参数”，我就会先把这个实验划掉。</span></p>
+<h2 id="九负一胜也可能值得写"><span class="en">One win in ten can still matter</span><span class="zh">九负一胜，也可能值得写</span></h2>
+<p><span class="en">Back to the one dataset where we won. Suppose it also had the fewest labels. Retitling the paper “A New Method for Low-Label Settings” adds no evidence.</span><span class="zh">回到唯一赢的那个数据集。假设它刚好也是标注最少的一组。把论文标题改成“面向低标注场景的新方法”，并没有增加任何证据。</span></p>
+<p><span class="en"><strong>What would we expect to see on a dataset we haven’t opened yet?</strong> Predict that our advantage will fade as we add labels. Take fresh data, hold the training budget fixed, and vary only the number of labels. Now we have a test that could prove us wrong.</span><span class="zh"><strong>现在给你一个还没打开的数据集，你敢提前写下什么预测？</strong>先写下预测，随着标注量增加，新方法的优势会逐渐消失。再找一批没看过的数据，固定训练预算，只改变标注量。这样一来，实验结果就有机会推翻刚才的解释。</span></p>
+<p><span class="en">If the crossover holds across datasets, readers can decide which method to use with a few hundred labels and when to switch as they collect more. Our original prediction of winning across the board was wrong. The new finding can stand on its own.</span><span class="zh">如果这个转折能在不同数据上复现，读者就能据此判断，手里只有几百条标注时应该用哪种方法，标注增加以后又该在什么时候切换。原先那个“全面领先”的猜想仍然错了，新的发现可以独立成立。</span></p>
+<h2 id="给-reviewer-加三句追问"><span class="en">Three questions for the reviewer</span><span class="zh">给 Reviewer 加三句追问</span></h2>
+<p><span class="en">We still need to check the numbers, the experiments, the reasoning, and the evidence behind each claim. Once all of that checks out, what does the paper contribute?</span><span class="zh">数字是否真实，实验是否正确，论证是否严谨，每个 claim 有没有证据，这些都得查。我更想知道的是，当一篇论文把这些都做对以后，它到底贡献了什么？</span></p>
+<h3 id="so-what-这个结果为什么重要"><span class="en">So what?</span><span class="zh">So what?　这个结果为什么重要？</span></h3>
+<p><span class="en">Who would make a different decision because of this result? In our example, can readers tell when it pays to buy more labels?</span><span class="zh">谁会因为这个发现改变决定？比如上面的实验，能不能告诉读者，在什么条件下再花钱补标注更划算？</span></p>
+<h3 id="why-this-为什么要用这个方法"><span class="en">Why this method?</span><span class="zh">Why this?　为什么要用这个方法？</span></h3>
+<p><span class="en">Compare it with the strongest practical alternative under the same constraints. What would persuade someone to switch from the method they use today?</span><span class="zh">把最强的可行方案拿来，在相同的资源约束下比。哪一点优势，值得别人把正在用的方法换掉？</span></p>
+<h3 id="would-you-still-pursue-this-idea">Would you still pursue this idea?</h3>
+<blockquote><p><span class="en"><strong>If you’d known today’s results from the start, would you have chosen this line of research?</strong></span><span class="zh"><strong>如果提前知道今天的实验结果，你还会选这个研究方向吗？</strong></span></p></blockquote>
+<p><span class="en">I’d save that question for the last round of review. If the answer is no, why do we still want to finish the paper? Did we find something worth sharing, or have we just spent a month on it?</span><span class="zh">我最想把这一句留给最后一轮审稿。假如答案是“不会”，那就值得问问，今天还想写完它，是因为发现了值得分享的东西，还是因为过去一个月都花在了上面？</span></p>
+<h2 id="从原讨论到这次落地的规则"><span class="en">How often can ARIS pivot on its own?</span><span class="zh">ARIS 可以自己换几次方法？</span></h2>
+<p><span class="en">An overnight run leaves room for a second idea. It also leaves room to try five ideas so briefly that none gets a fair test. That’s why ARIS allows one automatic pivot by default in both Claude Code and Codex.</span><span class="zh">一晚上的算力也许够把第二个想法试明白。要是分给五个想法，可能连一个像样的对照都做不完。所以在 Claude Code 和 Codex 里，ARIS 默认最多自动换一次方法。</span></p>
+<h3 id="01-保留目标只在授权范围内换解法"><span class="en">01  Keep the goal fixed</span><span class="zh">01　保留目标，只在授权范围内换解法</span></h3>
+<p><span class="en">An automatic pivot changes the approach within the user’s original scope. Time and compute already spent still count. To change the limit, set <code>MAX_PIVOTS</code>. If the user specified a particular method or asked for a replication, the agent reports the results and suggests next steps without switching methods.</span><span class="zh">自动换向继续回答用户原来的研究目标，已经花掉的时间和算力继续计入原预算。用户可以用 <code>MAX_PIVOTS</code> 指定上限。换向不重置预算，也不自动扩大任务。用户指定复现某篇论文，或固定研究某个方法时，不自动换向，带回结果和后续建议。</span></p>
+<h3 id="02-先分清原因证伪才换或停"><span class="en">02  Find out why the method lost</span><span class="zh">02　先分清原因，证伪才换或停</span></h3>
+<p><span class="en">A first loss alone tells us too little. If the comparison looks unfair or the implementation is suspect, the agent can run one additional test per idea that could change the decision. If the evidence is still inconclusive, the agent returns the uncertainty and open questions to the user. The hypothesis stays unresolved. Work ends when the original budget runs out.</span><span class="zh">首轮输给基线还不够。比较不公平或实现存疑时，先找一个能改变决策的检验；每个想法最多自动补一次这种实验。如果仍不能下判断，就记录不确定性和待决事项交还用户，不把它自动记为证伪，也不无限调参。预算耗尽则按原预算收尾。</span></p>
+<h3 id="03-主张变小了也要重新检验"><span class="en">03  Test the narrower claim</span><span class="zh">03　主张变小了，也要重新检验</span></h3>
+<p><span class="en">A narrower claim can be more accurate without gaining any new support. A diagnosis, a negative result, or a pattern in a subset needs its own falsifiable prediction and independent test. Renaming the old result shouldn’t get it through review.</span><span class="zh">收窄主张可以使表述准确，却不会自动给新主张增加证据。诊断、负结果或局部现象若值得研究，要写出独立、可被推翻的预测，并以独立检验支持它；不该仅凭旧结果改名就通过审稿。</span></p>
+<h3 id="04-三句追问进入同一套审稿评分"><span class="en">04  Keep one review score</span><span class="zh">04　三句追问进入同一套审稿评分</span></h3>
+<p><span class="en">The reviewer weighs all three questions in the existing score and recommendation. The acceptance threshold stays the same. The post-experiment checkpoint decides where to invest next. The full review still evaluates the paper’s evidence, reasoning, and contribution.</span><span class="zh">“为什么重要”“为什么选这个方法”“提前知道结果还会不会做”，加入原有 Reviewer 的同一套评分和建议。原来的验收门槛保持不变，没有另开一套贡献分数或降低通过标准。实验后的方向判断决定下一笔算力花在哪儿，后续审稿仍负责完整论文的证据、论证与贡献。</span></p>
+
+<h2 id="如果今晚还剩-8-个-gpu-小时"><span class="en">Eight GPU hours left tonight</span><span class="zh">如果今晚还剩 8 个 GPU 小时</span></h2>
+<p><span class="en">Suppose we want to halve inference costs without losing accuracy. We’ve spent two weeks on method A. The first run saves just 10%. Someone spots a mismatch in batch sizes. Meanwhile, we could have the first results for method B in two hours.</span><span class="zh">假设我们要在精度不变的前提下把推理成本降一半。方法 A 已经做了两周，第一轮只省了 10%。有人发现两边的批大小不一样。还有一个没试过的方法 B，两小时就能跑出第一组结果。</span></p>
+<p><span class="en">I’d spend the first hour matching batch sizes for A and the baseline. Before starting, I’d write down how I’ll use the rest of the night.</span><span class="zh">我会先花一小时把 A 和基线的批大小对齐。开跑前，把接下来怎么分配算力写好。</span></p>
+<table><thead><tr><th><span class="en">After one hour</span><span class="zh">一小时后看到的结果</span></th><th><span class="en">How I’d spend the remaining seven</span><span class="zh">剩下七小时怎么用</span></th></tr></thead><tbody><tr><td><span class="en">A cuts cost in half at the same accuracy.</span><span class="zh">A 省了一半成本，精度持平</span></td><td><span class="en">Retest A on independent data to see if the gains hold.</span><span class="zh">用独立数据复测 A，看看优势能否稳定复现。</span></td></tr><tr><td><span class="en">A still saves only 10%. The fair comparison rules out the predicted 50% saving.</span><span class="zh">A 仍只省 10%，公平复测已否定预设的减半预测</span></td><td><span class="en">If a pivot is available, spend two hours testing B. Keep five for the more promising approach.</span><span class="zh">在剩余换向额度内，先花两小时试 B，留五小时给更有希望的方案。</span></td></tr><tr><td><span class="en">The measurements are too noisy to tell.</span><span class="zh">测量波动大到分不清差异</span></td><td><span class="en">Document the measurement problem and return the open questions to the user. Stop automatic follow-ups.</span><span class="zh">记录测量故障和待决事项，交还用户。不能分辨原因，也不继续自动补实验。</span></td></tr></tbody></table>
+<p><span class="en">That first hour is worth spending because the result could change my decision. The two weeks I’ve already spent on A are gone either way.</span><span class="zh">这个例子里，我愿意花第一小时，因为跑完以后真的可能换一个决定。至于已经花在 A 上的两个星期，无论今晚选什么，都拿不回来了。</span></p>
+<p><span class="en">By morning, a note like this would tell me where to pick up.</span><span class="zh">第二天早上，看到这样一条记录，我就知道该从哪儿接着做了。</span></p>
+<blockquote><p><span class="en">We thought batch size explained the gap. With batch sizes matched, A still saves only 10%. Next, spend two hours on B. It directly targets the most expensive step.</span><span class="zh">我们原来以为批大小解释了差距。对齐之后，A 仍只省 10%。下一步用两小时试 B，因为它能直接减少占时最多的那一步。</span></p></blockquote>
+
+<p><span class="en">The paper can get more precise with every draft. What I want to know in the morning is whether we’re any closer to answering the question we started with.</span><span class="zh">论文当然可以一稿比一稿写得准。可一晚上过去了，离回答最初那个问题，我们近了多少？</span></p>
+<h2 id="讨论与实现入口"><span class="en">Discussion and implementation</span><span class="zh">讨论与实现入口</span></h2>
+<p><span class="en">See <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/issues/522">ARIS issue #522</a> and the updated skills for <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/research-pipeline/SKILL.md">research-pipeline</a>, <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/result-to-claim/SKILL.md">result-to-claim</a>, and <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/auto-review-loop/SKILL.md">auto-review-loop</a>. The Codex versions follow the same rules.</span><span class="zh">社区讨论见 <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/issues/522">ARIS Issue #522</a>。新规则分别落在 <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/research-pipeline/SKILL.md">research-pipeline</a>、<a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/result-to-claim/SKILL.md">result-to-claim</a> 和 <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/auto-review-loop/SKILL.md">auto-review-loop</a>，Codex 镜像同步。</span></p>
+
+<footer class="aris-footer">
+  Generated by <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/render-html/SKILL.md">ARIS <code>/render-html</code></a> · ARIS #522</footer>
+</main>
+<script>
+(() => {
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll('.language button');
+  const charts = document.querySelectorAll('main svg[data-zh]');
+  for (const chart of charts) chart.dataset.en = chart.getAttribute('aria-label');
+  function update(lang) {
+    root.lang = lang;
+    const key = lang === 'en' ? 'en' : 'zh';
+    document.title = document.querySelector('h1 .' + key).textContent;
+    for (const button of buttons) button.setAttribute('aria-pressed', button.lang === lang);
+    for (const chart of charts) chart.setAttribute('aria-label', chart.dataset[key]);
+  }
+  update(root.lang);
+  for (const button of buttons) button.onclick = () => {
+    if (button.lang === root.lang) return;
+    const anchor = Array.from(document.querySelectorAll('main > *')).find(el => el.getBoundingClientRect().bottom > 64);
+    const top = anchor?.getBoundingClientRect().top;
+    update(button.lang);
+    if (anchor && scrollY > 0) window.scrollBy({top:anchor.getBoundingClientRect().top - top,behavior:'instant'});
+    const url = new URL(location.href);
+    if (root.lang === 'en') url.searchParams.delete('lang');
+    else url.searchParams.set('lang','zh');
+    if (location.protocol !== 'file:') history.replaceState(null,'',url);
+  };
+})();
+</script>
+
+</div>
+
+<!-- P0 polish: paper popover host (populated by IIFE below) -->
+<div id="cite-pop" hidden role="dialog" aria-labelledby="cite-pop-title">
+  <button class="cp-close" type="button" aria-label="Close">×</button>
+  <div class="cp-content"></div>
+</div>
+
+<!-- P0 polish: figure lightbox (native <dialog>, graceful fallback) -->
+<dialog class="lightbox" id="figure-lightbox" aria-label="Figure detail">
+  <div class="lb-inner">
+    <button class="lb-close" type="button" aria-label="Close">×</button>
+    <img alt="" />
+    <figcaption></figcaption>
+  </div>
+</dialog>
+
+<!-- P0 polish: paper registry sidecar, embedded by render_html.py (--papers) -->
+<script>window.PAPER_REGISTRY = {};</script>
+
+<!-- P0 polish: interactive enhancements (TOC scrollspy, code-card auto-collapse,
+     paper popovers, figure lightbox, print-restore for <details>, blog-mode H2). -->
+<script>
+(function () {
+  "use strict";
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];
+    });
+  }
+
+  // --- Feature 5: Print degradation fix ---------------------------------
+  // Force every <details> open during print, restore the pre-print state after.
+  var _stashOpen = [];
+  var _printing = false;
+  window.addEventListener("beforeprint", function () {
+    if (_printing) return;  // guard against multi-fire (Chrome print preview)
+    _printing = true;
+    _stashOpen = [];
+    document.querySelectorAll("details:not([open])").forEach(function (d) {
+      _stashOpen.push(d);
+      d.open = true;
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    _stashOpen.forEach(function (d) { if (d.isConnected) d.open = false; });
+    _stashOpen = [];
+    _printing = false;
+  });
+
+  // --- Feature 3: TOC scrollspy -----------------------------------------
+  var tocLinks = [].slice.call(document.querySelectorAll("nav.toc a"));
+  var headings = tocLinks.map(function (a) {
+    var id = a.getAttribute("href").replace(/^#/, "");
+    return document.getElementById(id);
+  }).filter(Boolean);
+  if (headings.length && typeof IntersectionObserver !== "undefined") {
+    var linkById = new Map();
+    headings.forEach(function (h, i) { linkById.set(h.id, tocLinks[i]); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        tocLinks.forEach(function (l) { l.classList.remove("active"); });
+        var lk = linkById.get(en.target.id);
+        if (lk) lk.classList.add("active");
+      });
+    }, { rootMargin: "-15% 0px -75% 0px" });
+    headings.forEach(function (h) { io.observe(h); });
+  }
+
+  // --- Feature 1: Long-code auto-collapse -------------------------------
+  var COLLAPSE_THRESHOLD = 30;
+
+  function wrapCodeCard(pre, openByDefault) {
+    if (!pre || pre.closest("details.code-card")) return;
+    var code = pre.querySelector("code");
+    if (!code) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    var det = document.createElement("details");
+    det.className = "code-card";
+    det.open = openByDefault;
+    var sum = document.createElement("summary");
+    function updateSummary() {
+      sum.textContent = (det.open ? "▾ Collapse code · " : "▸ Expand code · ") + lines + " lines";
+    }
+    updateSummary();
+    det.addEventListener("toggle", updateSummary);
+    pre.parentNode.insertBefore(det, pre);
+    det.appendChild(sum);
+    det.appendChild(pre);
+  }
+
+  // Honor explicit per-block flags first.
+  document.querySelectorAll("pre[data-collapse]").forEach(function (pre) {
+    var flag = pre.getAttribute("data-collapse");
+    if (flag === "collapsed") wrapCodeCard(pre, false);
+    // "open" → leave fully expanded, do not wrap.
+  });
+  // Then auto-wrap long unflagged blocks.
+  document.querySelectorAll("pre > code").forEach(function (code) {
+    var pre = code.closest("pre");
+    if (!pre || pre.closest("details") || pre.hasAttribute("data-collapse")) return;
+    var lines = code.textContent.replace(/\n+$/, "").split("\n").length;
+    if (lines >= COLLAPSE_THRESHOLD) wrapCodeCard(pre, false);
+  });
+
+  // --- Feature 10: Figure lightbox --------------------------------------
+  var lightbox = document.getElementById("figure-lightbox");
+  if (lightbox) {
+    var lbImg = lightbox.querySelector("img");
+    var lbCap = lightbox.querySelector("figcaption");
+    var lbClose = lightbox.querySelector(".lb-close");
+    function openLightbox(srcImg) {
+      lbImg.src = srcImg.src;
+      lbImg.alt = srcImg.alt || "";
+      var cap = srcImg.closest("figure") ? srcImg.closest("figure").querySelector("figcaption") : null;
+      lbCap.textContent = cap ? cap.textContent : "";
+      lbCap.hidden = !cap;
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+      else lightbox.hidden = false;
+    }
+    function closeLightbox() {
+      if (typeof lightbox.close === "function") lightbox.close();
+      else lightbox.hidden = true;
+    }
+    document.querySelectorAll("main figure img, main > p > img").forEach(function (img) {
+      if (img.closest("dialog")) return;
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click", function () { openLightbox(img); });
+    });
+    if (lbClose) lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", function (e) {
+      // Backdrop click closes; clicks inside .lb-inner do not bubble here.
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  // --- Feature 2: Paper popover -----------------------------------------
+  var PAPERS = window.PAPER_REGISTRY || {};
+  var pop = document.getElementById("cite-pop");
+  var popContent = pop ? pop.querySelector(".cp-content") : null;
+  var popClose = pop ? pop.querySelector(".cp-close") : null;
+  var popTrigger = null;
+
+  function showPopover(el) {
+    var key = el.dataset.ref;
+    var info = PAPERS[key];
+    if (!info || !pop || !popContent) return;
+    popContent.innerHTML =
+      '<div class="cp-title" id="cite-pop-title">' + escapeHtml(info.title || key) + '</div>' +
+      (info.authors
+        ? '<div class="cp-meta">' + escapeHtml(info.authors) +
+            (info.date ? ' · ' + escapeHtml(info.date) : '') +
+            (info.inst ? ' · ' + escapeHtml(info.inst) : '') + '</div>'
+        : '') +
+      (info.key ? '<div class="cp-key">' + escapeHtml(info.key) + '</div>' : '') +
+      (info.arxiv
+        ? '<a class="cp-link" href="https://arxiv.org/abs/' + encodeURIComponent(info.arxiv) +
+          '" target="_blank" rel="noopener">arXiv ' + escapeHtml(info.arxiv) + ' ↗</a>'
+        : '');
+    var r = el.getBoundingClientRect();
+    pop.hidden = false;  // unhide first so offsetHeight is measurable
+    var margin = 16;
+    var popWidth = Math.min(360, Math.max(0, window.innerWidth - margin * 2));
+    var popHeight = Math.min(pop.offsetHeight || 200, Math.max(0, window.innerHeight - margin * 2));
+    pop.style.left = Math.max(margin, Math.min(r.left, window.innerWidth - popWidth - margin)) + "px";
+    pop.style.top = Math.max(margin, Math.min(r.bottom + 8, window.innerHeight - popHeight - margin)) + "px";
+    popTrigger = el;
+    if (popClose) popClose.focus();
+  }
+  function hidePopover() {
+    if (pop) pop.hidden = true;
+    if (popTrigger) popTrigger.focus();
+    popTrigger = null;
+  }
+  document.querySelectorAll("[data-ref]").forEach(function (el) {
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "button");
+    el.addEventListener("click", function (e) { e.stopPropagation(); showPopover(el); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPopover(el); }
+    });
+  });
+  if (popClose) popClose.addEventListener("click", hidePopover);
+  document.addEventListener("click", function (e) {
+    if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.matches("[data-ref]")) hidePopover();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && pop && !pop.hidden) hidePopover();
+  });
+
+  // --- Feature 7: Blog-mode active-H2 highlight (opt-in) ----------------
+  if (document.body.classList.contains("aris-blog")) {
+    var h2s = [].slice.call(document.querySelectorAll("main h2"));
+    if (h2s.length && typeof IntersectionObserver !== "undefined") {
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            h2s.forEach(function (h) { h.classList.remove("aris-active-h2"); });
+            en.target.classList.add("aris-active-h2");
+          }
+        });
+      }, { rootMargin: "-15% 0px -75% 0px" });
+      h2s.forEach(function (h) { io2.observe(h); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

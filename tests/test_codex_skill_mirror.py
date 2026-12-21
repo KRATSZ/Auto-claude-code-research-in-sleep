@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -35,7 +36,7 @@ def has_send_input_block(text: str) -> bool:
 def test_codex_skill_set_matches_mainline() -> None:
     main_names = skill_names(MAIN_SKILLS)
     codex_names = skill_names(CODEX_SKILLS)
-    assert len(main_names) == 91
+    assert len(main_names) == 92
     assert main_names == codex_names
 
 
@@ -47,11 +48,8 @@ def test_codex_shared_reference_set_matches_mainline() -> None:
 
 
 def test_codex_mirror_shared_reference_links_resolve() -> None:
-    """Every `shared-references/<name>.md` PATH reference in a mirror or overlay
-    SKILL.md must resolve to a file that exists in the mirror's own
-    shared-references/. The mirror now carries the complete mainline reference
-    name set, with Codex-specific normative adaptation notes. This guards against
-    the dangling-reference class while the set-equality test guards omissions."""
+    """Check reference names in the mirror and frozen overlays, including prose.
+    The base pack's relative paths are checked separately in both layouts."""
     ref_re = re.compile(r"shared-references/([a-z0-9-]+\.md)")
     mirror_refs = {p.name for p in (CODEX_SKILLS / "shared-references").glob("*.md")}
     roots = [CODEX_SKILLS, CLAUDE_OVERLAY, GEMINI_OVERLAY]
@@ -300,13 +298,15 @@ def test_non_degrading_skill_rules_are_documented() -> None:
         assert needle in text
 
 
-def test_codex_gemini_search_uses_auto_gemini_3_model() -> None:
-    text = read(CODEX_SKILLS / "gemini-search" / "SKILL.md")
+def test_gemini_literature_search_uses_agy_in_both_skill_packs() -> None:
+    for skills in (MAIN_SKILLS, CODEX_SKILLS):
+        search = read(skills / "gemini-search" / "SKILL.md")
+        research_lit = read(skills / "research-lit" / "SKILL.md")
 
-    assert "DEFAULT_MODEL = auto-gemini-3" in text
-    assert "model: 'auto-gemini-3'" in text
-    assert "DEFAULT_MODEL = gemini-3-pro-preview" not in text
-    assert "model: 'DEFAULT_MODEL'" not in text
+        assert 'agy --sandbox -p "$prompt"' in search
+        assert 'agy --sandbox --model "$model" -p "$prompt"' in search
+        assert "../gemini-search/SKILL.md" in research_lit
+        assert "auto-gemini-3" not in search + research_lit
 
 
 def test_codex_skill_helper_commands_use_installed_aris_repo() -> None:
@@ -346,17 +346,21 @@ def test_codex_skill_helper_commands_use_installed_aris_repo() -> None:
     assert not failures, "Codex skills must not assume helper scripts exist in the user project:\n" + "\n".join(failures)
 
 
-def test_codex_shared_reference_links_exist() -> None:
+def test_codex_shared_reference_links_exist(tmp_path: Path) -> None:
+    # In the source tree an extra ../ can silently select a mainline file
+    # with the same name. In a flat install it leaves the skills directory.
+    installed = shutil.copytree(CODEX_SKILLS, tmp_path / ".agents" / "skills")
+    pattern = re.compile(r"(?:\.\./)+shared-references/[A-Za-z0-9._-]+\.md")
     failures: list[str] = []
-    pattern = re.compile(r"\.\./shared-references/([A-Za-z0-9._-]+\.md)")
+    for root in (CODEX_SKILLS, installed):
+        refs = (root / "shared-references").resolve()
+        for skill_file in root.glob("*/SKILL.md"):
+            for link in pattern.findall(read(skill_file)):
+                target = (skill_file.parent / link).resolve()
+                if target != refs / Path(link).name or not target.is_file():
+                    failures.append(f"{skill_file.relative_to(root.parent)} -> {link}")
 
-    for skill_file in CODEX_SKILLS.glob("*/SKILL.md"):
-        text = read(skill_file)
-        for ref_name in pattern.findall(text):
-            if not (CODEX_SKILLS / "shared-references" / ref_name).exists():
-                failures.append(f"{skill_file.relative_to(REPO_ROOT)} -> shared-references/{ref_name}")
-
-    assert not failures, "Codex skill shared-reference links must resolve inside skills-codex:\n" + "\n".join(failures)
+    assert not failures, "Codex links must resolve to the pack's shared-references:\n" + "\n".join(failures)
 
 
 def test_codex_high_risk_skills_preserve_claude_semantics() -> None:
@@ -467,9 +471,9 @@ def test_codex_medium_risk_skills_preserve_claude_semantics() -> None:
             "ACM Digital Library",
         ],
         "mermaid-diagram": [
-            "Score Breakdown Guide",
-            "CRITICAL - any failure = score <= 6",
-            "any failure = score <= 7",
+            "inspect the generated PNG",
+            "each arrow has the intended source, target, and direction",
+            "re-render and inspect the affected areas",
         ],
     }
 
