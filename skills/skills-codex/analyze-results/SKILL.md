@@ -13,6 +13,7 @@ Analyze: $ARGUMENTS
 Find all relevant JSON/CSV result files:
 - Check `figures/`, `results/`, or project-specific output directories
 - Parse JSON results into structured data
+- Before computing, check required values and expected records (keys and counts) against the source or study design. Include this check in any analysis script. Report unexpected gaps or duplicates and stop the affected calculation. Respect documented repeats and missing values. Never assume missing means zero.
 
 ### Step 2: Read the measurements in context
 Identify the metric, units and run conditions. For comparisons, align the dataset and settings and show both values. Report a difference in the metric’s units (percentage points for rates). Use relative change when the baseline and metric make the ratio meaningful.
