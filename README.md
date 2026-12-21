@@ -1546,6 +1546,10 @@ Add `— reviewer: oracle-pro` to any reviewer-aware skill (`/proof-checker`, `/
 
 ### 9.2 Install Skills
 
+**Daily mode** — Run `bash tools/install_aris.sh "$PROJECT" --platform codex --daily`. Use `--platform claude` for Claude Code. New sessions show eight common project skills. Request others by name to read their instructions from the complete checkout. Use `--restore-skills` in place of `--daily` to restore the previous selection. Separately installed plugins keep their own catalog.
+
+`python3 tools/research_handoff.py "$PROJECT"` reads a JSON object with `goal`, `best_result`, `lesson` and `next_step` from stdin. The original project ledger is saved under `.aris/archives/`. Preview expired caches with `python3 tools/artifact_gc.py "$PROJECT" --target .aris/cache --max-age-days 30`. Add `--apply` only after checking that the listed files can be regenerated.
+
 > 💡 **Recommended: project-local flat symlink install** (since 2026-04-20). Each ARIS skill is symlinked individually into `.claude/skills/<skill-name>`, so Claude Code's slash-command discovery picks them up. A manifest at `.aris/installed-skills.txt` tracks what ARIS installed — uninstall and reconcile only ever touch managed entries, never your own skills.
 >
 > 🤖 **Codex mirror route:** keep Claude on `install_aris.sh` / `smart_update.sh`. For Codex-native project installs, use `install_aris_codex.sh`; for copied Codex installs, use `smart_update_codex.sh`.

@@ -29,6 +29,8 @@
 #   --all                  install every upstream skill (legacy default)
 #   --add-new              reconcile: accept all upstream skills not yet installed
 #   --skip-new             reconcile: skip new upstream skills without prompting
+#   --daily                show eight frequent skills and load others on demand
+#   --restore-skills       restore the selection saved before --daily
 #   --list-groups          print the group catalog and exit
 #   With no selection flags: fresh install on a TTY opens a full-screen
 #   checkbox picker (Space toggles a skill / a whole group, Enter confirms;
@@ -81,6 +83,9 @@ EXCLUDE_SKILLS=""    # comma list from --exclude
 SELECT_ALL=false
 NEW_POLICY=""        # "" (prompt) | add | skip
 LIST_GROUPS=false
+DAILY_MODE=auto
+DAILY_PREVIOUS=""
+DAILY_GUIDE=""
 
 usage() { sed -n '2,49p' "$0" | sed 's/^# \?//'; }
 
@@ -102,6 +107,10 @@ while [[ $# -gt 0 ]]; do
         --all) SELECT_ALL=true; shift ;;
         --add-new) NEW_POLICY="add"; shift ;;
         --skip-new) NEW_POLICY="skip"; shift ;;
+        --daily|--restore-skills)
+            [[ "$DAILY_MODE" == auto ]] || { echo "choose one daily mode" >&2; exit 2; }
+            if [[ "$1" == --daily ]]; then DAILY_MODE=daily; else DAILY_MODE=restore; fi
+            shift ;;
         --list-groups) LIST_GROUPS=true; shift ;;
         -h|--help) usage; exit 0 ;;
         --*) echo "Unknown option: $1" >&2; exit 2 ;;
@@ -385,6 +394,11 @@ build_selection() {  # $1 = upstream file, $2 = declined-candidates out file, $3
     local upstream="$1" declined_out="$2" out="$3"
     : > "$out"
     load_declined "$declined_out"
+    if [[ "$DAILY_MODE" != auto ]] || { [[ -f "$MANIFEST_PATH" ]] && grep -q $'^daily_previous\t' "$MANIFEST_PATH"; }; then
+        source "$(dirname "${BASH_SOURCE[0]}")/daily_profile.sh"
+        select_daily_skills "$upstream" "$out"
+        return
+    fi
 
     local excl; excl="$(mktemp -t aris-codex-excl.XXXX)"
     echo "$EXCLUDE_SKILLS" | tr ',' '\n' | grep -v '^$' > "$excl" || true
@@ -666,6 +680,7 @@ write_manifest_tmp() {
         printf "project_root\t%s\n" "$PROJECT_PATH"
         printf "generated\t%s\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
         printf "packages\t%s\n" "$(selected_packages | paste -sd, -)"
+        [[ -z "$DAILY_PREVIOUS" ]] || printf "daily_previous\t%s\n" "$DAILY_PREVIOUS"
         printf "kind\tname\tsource_rel\ttarget_rel\tmode\n"
         awk -F'|' '$1=="REUSE"||$1=="ADOPT"||$1=="CREATE"||$1=="UPDATE_TARGET"{print}' "$plan" \
         | while IFS='|' read -r _ kind name source_rel _extra; do
@@ -769,7 +784,7 @@ update_agents_doc() {
     repo_lookup_cmd="ARIS_REPO=\$(awk -F'\\t' '\$1==\"repo_root\"{print \$2; exit}' \"$PROJECT_PATH/$ARIS_DIR_NAME/$MANIFEST_NAME\")"
     new_block="$BLOCK_BEGIN
 ## ARIS Codex Skill Scope
-ARIS Codex packages installed in this project: $packages_csv
+${DAILY_GUIDE:+$DAILY_GUIDE$'\n'}ARIS Codex packages installed in this project: $packages_csv
 Managed entries: $count
 Manifest: \`$ARIS_DIR_NAME/$MANIFEST_NAME\`
 ARIS repo root: \`$ARIS_REPO\`

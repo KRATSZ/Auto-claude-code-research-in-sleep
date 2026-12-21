@@ -1364,6 +1364,10 @@ claude   # hooks 立即生效
 
 ### 安装 Skills
 
+**日常模式**　用 `bash tools/install_aris.sh "$PROJECT" --platform codex --daily`，Claude Code 把 `codex` 换成 `claude`。重开会话后，菜单只列 8 个常用技能，其他技能按名称从完整仓库读取。恢复原清单时把 `--daily` 换成 `--restore-skills`。独立插件的菜单不受影响。
+
+`python3 tools/research_handoff.py "$PROJECT"` 从标准输入读取含 `goal`、`best_result`、`lesson`、`next_step` 的 JSON。原始长记录保存在项目的 `.aris/archives/`。用 `python3 tools/artifact_gc.py "$PROJECT" --target .aris/cache --max-age-days 30` 预览过期缓存，只在确认可再生成后加 `--apply`。
+
 > 💡 **推荐：项目级扁平 symlink 安装**（2026-04-20 起）。每个 ARIS skill 独立 symlink 到 `.claude/skills/<skill-name>`，让 Claude Code 的 slash command 自动补全能直接发现。manifest 在 `.aris/installed-skills.txt` 跟踪 ARIS 装了什么——uninstall 和 reconcile 只动 manifest 里的条目，绝不碰你自己的 skill。
 >
 > 🤖 **Codex mirror 路线：** Claude 主线继续使用 `install_aris.sh` / `smart_update.sh`。Codex 原生项目安装请用 `install_aris_codex.sh`，Codex copy 安装更新请用 `smart_update_codex.sh`。

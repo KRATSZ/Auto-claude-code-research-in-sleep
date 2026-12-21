@@ -23,6 +23,8 @@
 #   --all                  install every upstream skill (legacy default)
 #   --add-new              reconcile: accept all upstream skills not yet installed
 #   --skip-new             reconcile: skip new upstream skills without prompting
+#   --daily                show eight frequent skills and load others on demand
+#   --restore-skills       restore the selection saved before --daily
 #   --list-groups          print the group catalog and exit
 #   With no selection flags: fresh install on a TTY opens a full-screen
 #   checkbox picker (Space toggles a skill / a whole group, Enter confirms;
@@ -121,6 +123,9 @@ EXCLUDE_SKILLS=""    # comma list from --exclude
 SELECT_ALL=false
 NEW_POLICY=""        # "" (prompt) | add | skip
 LIST_GROUPS=false
+DAILY_MODE=auto
+DAILY_PREVIOUS=""
+DAILY_GUIDE=""
 
 usage() { sed -n '2,69p' "$0" | sed 's/^# \?//'; }
 
@@ -182,6 +187,10 @@ while [[ $# -gt 0 ]]; do
         --all)               FORWARDED_ARGS+=("$1"); SELECT_ALL=true; shift ;;
         --add-new)           FORWARDED_ARGS+=("$1"); NEW_POLICY="add"; shift ;;
         --skip-new)          FORWARDED_ARGS+=("$1"); NEW_POLICY="skip"; shift ;;
+        --daily|--restore-skills)
+            [[ "$DAILY_MODE" == auto ]] || { echo "choose one daily mode" >&2; exit 2; }
+            FORWARDED_ARGS+=("$1"); if [[ "$1" == --daily ]]; then DAILY_MODE=daily; else DAILY_MODE=restore; fi
+            shift ;;
         --list-groups)       FORWARDED_ARGS+=("$1"); LIST_GROUPS=true; shift ;;
         --platform)
             PLATFORM_OVERRIDE="${2:?--platform requires codex|claude}"; shift 2 ;;
@@ -509,6 +518,11 @@ build_selection() {  # $1 = upstream file, $2 = declined-candidates out file, $3
     local upstream="$1" declined_out="$2" out="$3"
     : > "$out"
     load_declined "$declined_out"
+    if [[ "$DAILY_MODE" != auto ]] || { [[ -f "$MANIFEST_PATH" ]] && grep -q $'^daily_previous\t' "$MANIFEST_PATH"; }; then
+        source "$(dirname "${BASH_SOURCE[0]}")/daily_profile.sh"
+        select_daily_skills "$upstream" "$out"
+        return
+    fi
 
     local excl; excl="$(mktemp -t aris-excl.XXXX)"
     echo "$EXCLUDE_SKILLS" | tr ',' '\n' | grep -v '^$' > "$excl" || true
@@ -975,6 +989,7 @@ write_manifest_tmp() {
         printf "repo_root\t%s\n" "$ARIS_REPO"
         printf "project_root\t%s\n" "$PROJECT_PATH"
         printf "generated\t%s\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        [[ -z "$DAILY_PREVIOUS" ]] || printf "daily_previous\t%s\n" "$DAILY_PREVIOUS"
         printf "kind\tname\tsource_rel\ttarget_rel\tmode\n"
         # New manifest = REUSE + ADOPT + CREATE + UPDATE_TARGET (i.e., everything that will exist as a managed symlink after apply)
         awk -F'|' '$1=="REUSE"||$1=="ADOPT"||$1=="CREATE"||$1=="UPDATE_TARGET"{print $0}' "$plan" \
@@ -1437,6 +1452,7 @@ agent_profiles_wanted() {  # $1 = selected file
         on)  ;;
         *)   [[ ! -f "$AGENT_PROFILES_OPT_OUT_PATH" ]] || return 1 ;;
     esac
+    if [[ -n "$DAILY_PREVIOUS" && -f "$AGENT_PROFILE_MANIFEST_PATH" ]]; then return 0; fi
     in_file "auto-review-loop" "$1"
 }
 
@@ -1476,8 +1492,11 @@ commit_manifest() {
 # ─── CLAUDE.md best-effort update (compare-and-swap) ──────────────────────────
 update_claude_doc() {
     local installed_names_file="$1"
-    [[ -f "$DOC_FILE" ]] || { log "  (skip CLAUDE.md: file not present)"; return 0; }
     if $NO_DOC; then return 0; fi
+    if [[ -n "$DAILY_GUIDE" && ! -e "$DOC_FILE" && ! -L "$DOC_FILE" ]] && ! $DRY_RUN; then
+        (set -C; : > "$DOC_FILE") || return 1
+    fi
+    [[ -f "$DOC_FILE" ]] || { log "  (skip CLAUDE.md: file not present)"; return 0; }
 
     local original new_block tmp
     original="$(cat "$DOC_FILE")"
@@ -1485,7 +1504,7 @@ update_claude_doc() {
     local count; count="$(wc -l < "$installed_names_file" | tr -d ' ')"
     new_block="$BLOCK_BEGIN
 ## ARIS Skill Scope
-ARIS skills installed in this project: $count entries.
+${DAILY_GUIDE:+$DAILY_GUIDE$'\n'}ARIS skills installed in this project: $count entries.
 Manifest: \`$ARIS_DIR_NAME/$MANIFEST_NAME\` (lists every skill ARIS installed and its upstream target).
 For ARIS workflows, prefer the project-local skills under \`$SKILLS_REL/\` over global skills.
 Do not modify or delete files inside any skill that is a symlink (symlinks point into \`$ARIS_REPO\`).

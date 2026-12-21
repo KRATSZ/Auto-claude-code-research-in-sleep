@@ -61,3 +61,55 @@ def test_cli_rejects_escaping_target(tmp_path):
     r = subprocess.run([sys.executable, str(TOOL), str(tmp_path), "--target", "../x"],
                        capture_output=True, text=True)
     assert r.returncode == 1
+
+
+def test_cleanup_cannot_target_original_data(tmp_path):
+    for name in ("research-wiki", "src", ".aris", ".aris/archives"):
+        path = tmp_path / name / "original"
+        _blob(path, 10, 60)
+        result = subprocess.run([sys.executable, str(TOOL), str(tmp_path),
+                                 "--target", name, "--apply"], capture_output=True)
+        assert result.returncode == 1 and path.read_bytes() == b"x" * 10
+
+
+def test_referenced_cache_survives_handoff_and_topic_references(tmp_path):
+    paths = [".aris/autoresearch_state.json", ".aris/archives/previous.json",
+             ".aris/traces/task/review.json", "MANIFEST.md", "experiments/x/progress.md",
+             "idea-stage/y/RESEARCH_BRIEF.md", "experiments/x/research-wiki/trials/a.json",
+             "experiments/x/research-wiki/overview.md", "idea-stage/y/research-wiki/claims/result.md",
+             "experiments/topic/notes.md", "refine-logs/dataset/audit.md", "experiments/topic/results.html"]
+    for index, path in enumerate(paths):
+        child = f".aris/cache/source-{index}"
+        _blob(tmp_path / child / "data", 8, 99)
+        ref = tmp_path / path
+        ref.parent.mkdir(parents=True, exist_ok=True)
+        ref.write_text(f'"{child}/data"')
+    for child in (".git/HEAD", "confirmation.json", ".aris-confirmations/lock"):
+        _blob(tmp_path / ".aris/cache" / child.split("/")[0] / child, 1, 99)
+    result = gc.plan(tmp_path, targets=(".aris/cache",), cap_gb=0)
+    assert len(result["kept_cited"]) == len(paths) + 3
+    assert not result["delete"]
+
+
+def test_cleanup_refuses_symlinked_cache_parent(tmp_path):
+    import pytest
+    if os.name != "posix":
+        pytest.skip("symlink privileges")
+    _blob(tmp_path / "other/cache/old", 10, 30)
+    (tmp_path / ".aris").symlink_to(tmp_path / "other", target_is_directory=True)
+    command = [sys.executable, str(TOOL), str(tmp_path), "--apply", "--target"]
+    for target in (".aris/cache", "."):
+        assert subprocess.run([*command, target], capture_output=True).returncode == 1
+    assert (tmp_path / "other/cache/old").exists()
+
+
+def test_linked_topic_wiki_keeps_cited_artifacts(tmp_path):
+    import pytest
+    if os.name != "posix":
+        pytest.skip("symlink privileges")
+    _blob(tmp_path / ".aris/cache/result-7", 10, 60)
+    wiki = tmp_path / "wiki-content"
+    wiki.mkdir()
+    (wiki / "trial.md").write_text(".aris/cache/result-7")
+    (tmp_path / "research-wiki").symlink_to(wiki, target_is_directory=True)
+    assert not gc.plan(tmp_path, cap_gb=0)["delete"]
