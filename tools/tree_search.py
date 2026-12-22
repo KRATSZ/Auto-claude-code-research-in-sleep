@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager, redirect_stdout
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -22,6 +23,7 @@ from data_probe import identifier, nonempty_file, read_json, required_text, veri
 from eval_contract import (confirm, file_digest, fingerprint, require_digest, score,
                            verify_confirmation, write_once_json)
 from iteration_log import recovery_action
+import search_recovery
 from provenance import assert_cross_family, model_family
 from research_wiki import record_trial
 
@@ -101,12 +103,22 @@ def init(args):
                 evaluator=str(evaluator), contract_sha256=digest, metric=contract["primary_metric"],
                 direction=contract["direction"], budget=args.budget, closed=False, nodes={},
                 root=dict(node_id="root", revision=root_revision))
+    if args.min_gain_per_10k is not None:
+        if not math.isfinite(args.min_gain_per_10k) or args.min_gain_per_10k < 0:
+            raise ValueError("minimum gain per 10k must be nonnegative and finite")
+        tree["min_gain_per_10k"] = args.min_gain_per_10k
+    if args.auto_core:
+        auto = search_recovery.configure(args.project, args.auto_core,
+                                         args.model or review["executor_model"], args.session)
+        search_recovery.sources(repo, root_revision, auto["core"])
+        tree["automation"] = dict(auto, spec=str(spec_path))
     args.state.mkdir(parents=True, exist_ok=True)
     with lock(args.state):
         path = args.state / "tree.json"
         if path.exists():
             existing = read_json(path)
-            if any(existing[key] != value for key, value in tree.items() if key not in {"nodes", "closed"}):
+            if (any(existing.get(key) != value for key, value in tree.items() if key not in {"nodes", "closed"})
+                    or any(key in existing and key not in tree for key in ("automation", "min_gain_per_10k"))):
                 raise ValueError("this directory already contains a different round")
             return existing
         if any(entry.name != ".lock" for entry in args.state.iterdir()):
@@ -154,6 +166,7 @@ def seed_for(tree, key):
 
 
 def checked_contract(tree):
+    search_recovery.verify_traces(tree)
     if any(file_digest(Path(path)) != digest for path, digest in tree["evidence"].items()):
         raise ValueError("the probe, SPEC, or review changed")
     pin, contract = fingerprint(Path(tree["evaluator"]))
@@ -176,8 +189,22 @@ def end_wave(state, tree):
     previous = tree.get("best_score", contract["baseline"][tree["metric"]])
     best = leader(tree)
     sign = 1 if tree["direction"] == "maximize" else -1
-    if best and sign * (best["score"] - previous) > 0:
-        tree.update(stale_count=0, best_score=best["score"], best_node=best["node_id"])
+    gain = max(0, sign * (best["score"] - previous)) if best else 0
+    if gain:
+        tree.update(best_score=best["score"], best_node=best["node_id"])
+    waves = tree.setdefault("waves", [])
+    batch = list(nodes.values())[tree.get("wave_end", 0):]
+    tree["wave_end"] = len(nodes)
+    counts = [n.get("generated_tokens") for n in batch] + [tree.pop("recovery_tokens", 0)]
+    tokens = None if None in counts else sum(counts)
+    rate = gain * 10000 / tokens if tokens else None
+    failures = (tree.get("execution_failures", 0) + 1
+                if all(n.get("execution_failed") for n in batch) else 0)
+    tree["execution_failures"] = failures
+    waves.append(dict(nodes=[n["node_id"] for n in batch], gain=gain, generated_tokens=tokens,
+                      gain_per_10k=rate, execution_blocked=failures >= 2))
+    if gain and (rate is None or rate >= tree.get("min_gain_per_10k", 0)):
+        tree["stale_count"] = 0
         return
     tree["stale_count"] = tree.get("stale_count", 0) + 1
     action = recovery_action(tree["stale_count"])
@@ -197,7 +224,7 @@ def end_wave(state, tree):
     tree["handoff"] = dict(action=action, packet=str(path), sha256=file_digest(path))
 
 
-def handoff(args, tree):
+def checked_packet(tree):
     pending = tree.get("handoff")
     if tree["closed"] or tree.get("closing") or not pending or pending["action"] == "stop":
         raise ValueError("no pending executor or reviewer handoff")
@@ -210,6 +237,27 @@ def handoff(args, tree):
         for key in ("trial", "log"):
             if file_digest(nonempty_file(trial[key])) != trial[key + "_sha256"]:
                 raise ValueError("a trial or log changed after the handoff")
+    return pending, path, packet
+
+
+def recover(state, tree):
+    if "automation" not in tree:
+        raise ValueError("automatic recovery was not enabled at init")
+    pending, path, packet = checked_packet(tree)
+    result = search_recovery.dispatch(tree, packet, path)
+    checked_packet(tree)
+    tree["sessions"].extend(result["sessions"])
+    tree.update(active_session=result["session"], recovery_tokens=result["generated_tokens"])
+    pending.update(result)
+    tree.setdefault("handoffs", []).append(tree.pop("handoff"))
+    save(state, tree)
+    return pending
+
+
+def handoff(args, tree):
+    if "automation" in tree:
+        raise ValueError("use recover for a pending automatic handoff")
+    pending, path, packet = checked_packet(tree)
     sessions = tree.setdefault("sessions", [])
     if pending["action"] == "fresh_executor":
         if args.review or not args.session or not args.model:
@@ -302,8 +350,15 @@ def finish(args, tree):
         raise ValueError("commit the candidate change before scoring")
     output = args.state / "attempts" / args.node
     output.mkdir(parents=True, exist_ok=True)
+    if args.generated_tokens is not None and args.generated_tokens < 0:
+        raise ValueError("generated tokens cannot be negative")
+    cases = [required_text(case) for case in args.failed_case]
     definition = dict(revision=revision, kind=args.command, cause=required_text(args.cause),
                       cause_status=args.cause_status, log=file_digest(nonempty_file(args.log)))
+    if args.generated_tokens is not None:
+        definition["generated_tokens"] = args.generated_tokens
+    if cases:
+        definition["failed_cases"] = cases
     if args.command == "score":
         definition["artifact"] = file_digest(nonempty_file(args.artifact))
     write_once_json(output / "submission.json", definition)
@@ -330,15 +385,25 @@ def finish(args, tree):
                              scope=f"Round {tree['round_id']}; {node['route']}", cause=definition["cause"],
                              cause_status=args.cause_status, revision=revision, receipt=receipt,
                              failed_log=None if receipt else log)
-    node.update(status="error" if value is None else "scored", score=value, revision=revision,
+    node.update(generated_tokens=args.generated_tokens, execution_failed=args.command == "fail",
+                failed_cases=cases, status="error" if value is None else "scored", score=value, revision=revision,
                 trial=str(trial), trial_sha256=file_digest(trial), log=str(log), log_sha256=definition["log"])
     end_wave(args.state, tree)
     save(args.state, tree)
-    return dict(node, handoff=tree["handoff"]) if tree.get("handoff") else node
+    result = dict(node)
+    if tree.get("wave_end") == len(tree["nodes"]):
+        result["wave"] = tree["waves"][-1]
+    if tree.get("handoff"):
+        if tree.get("automation") and tree["handoff"]["action"] != "stop":
+            result["recovery"] = recover(args.state, tree)
+        else:
+            result["handoff"] = tree["handoff"]
+    return result
 
 
 def close(state, tree):
     if tree["closed"]:
+        search_recovery.verify_traces(tree)
         record = tree.get("record", {})
         if record.get("receipt"):
             receipt = nonempty_file(record["receipt"])
@@ -397,7 +462,11 @@ def main():
     session = os.environ.get("CODEX_THREAD_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID")
     create.add_argument("--session", default=session)
     create.add_argument("--model")
-    for action in ("draft", "improve", "debug", "resume", "status", "score", "fail", "close", "handoff"):
+    create.add_argument("--min-gain-per-10k", type=float)
+    create.add_argument("--project", type=Path, default=Path.cwd())
+    create.add_argument("--auto-core", action="append", metavar="FILE",
+                        help="Enable live Codex + Claude recovery and include this tracked source (repeatable)")
+    for action in ("draft", "improve", "debug", "resume", "status", "score", "fail", "close", "handoff", "recover"):
         command = sub.add_parser(action)
         command.add_argument("state", type=Path)
         if action in ("draft", "improve", "debug", "handoff"):
@@ -418,6 +487,8 @@ def main():
             command.add_argument("node")
         if action in ("score", "fail"):
             command.add_argument("--log", required=True, type=Path)
+            command.add_argument("--generated-tokens", type=int)
+            command.add_argument("--failed-case", action="append", default=[], metavar="ID")
             command.add_argument("--cause", default="Unknown; further diagnostic evidence needed")
             command.add_argument("--cause-status", choices=("unknown", "tentative", "confirmed"), default="unknown")
         if action == "score":
@@ -442,6 +513,8 @@ def main():
                         save(args.state, tree)
                 elif args.command == "handoff":
                     result = handoff(args, tree)
+                elif args.command == "recover":
+                    result = recover(args.state, tree)
                 elif args.command == "close":
                     result = close(args.state, tree)
                 else:

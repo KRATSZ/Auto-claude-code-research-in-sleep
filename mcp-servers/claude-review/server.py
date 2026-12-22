@@ -233,6 +233,7 @@ def serialize_job(job: dict[str, Any]) -> dict[str, Any]:
         "requestedModel": result.get("requestedModel"),
         "modelSource": result.get("modelSource"),
         "reportedModels": result.get("reportedModels"),
+        **({"outputTokens": result["outputTokens"]} if "outputTokens" in result else {}),
         "cwd": result.get("cwd") or (job.get("request") or {}).get("cwd"),
         "duration_ms": result.get("duration_ms"),
         "stop_reason": result.get("stop_reason"),
@@ -388,6 +389,8 @@ def run_claude_review(
         "requestedModel": model or DEFAULT_MODEL or None,
         "modelSource": model_source,
         "reportedModels": reported_models,
+        **({"outputTokens": payload["usage"]["output_tokens"]}
+           if isinstance(payload.get("usage"), dict) and "output_tokens" in payload["usage"] else {}),
         "cwd": working_dir,
         "duration_ms": payload.get("duration_ms"),
         "stop_reason": payload.get("stop_reason"),

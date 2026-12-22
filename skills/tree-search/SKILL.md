@@ -28,9 +28,31 @@ Start a fresh round for the next cycle. To use a seed, add `--seed OLD_ROUND/SEE
 
 Use the actual host session on init and on every allocation (`--session`,
 or the host's `CODEX_THREAD_ID` or `CLAUDE_CODE_SESSION_ID`). Finish all
-members of a batch before starting the next one. Read `handoff` after
-`score` or `fail` and on resume. Improvement over the running best, including
-the incumbent, resets the count. Follow [stall recovery](../shared-references/external-cadence.md#experiment-stalls).
+members of a batch before starting the next one. Follow [stall recovery](../shared-references/external-cadence.md#experiment-stalls).
+
+On `score` and `fail`, pass `--generated-tokens N` for additional output tokens
+only (include reasoning once, exclude input and cache). Use 0 for a fixed script
+and omit unknown usage. Each finished batch reports best-score gain per 10,000
+generated tokens, or null for missing or zero usage. Improvement resets the
+stall count. An optional `init --min-gain-per-10k X` counts slower measured
+gains as stalls while keeping the best result. After two batches of execution
+failures, `execution_blocked` flags a shell, tool or model check.
+
+**Automatic Codex handoff.** Within an approved model budget, append
+`--project "$PROJECT" --auto-core train.py --auto-core model.py` to init,
+listing every approved core file relative to the Git root. Configure a Claude
+Code reviewer in `$PROJECT/.aris/reviewer.json`.
+Use only a shareable SPEC, sources, route names and optional `--failed-case ID`
+values. After two stalls a clean Codex process proposes a change. After three,
+a fresh Claude review of the full pinned files precedes a new Codex proposal.
+Verify `recovery.proposal`, apply only validated changes and allocate with
+`--session` set to `recovery.session`. The next batch includes these calls
+automatically. Missing scope or failed calls leave a pending handoff. Inspect
+`status "$ROUND"` and use `recover "$ROUND"` to retry within budget.
+Four stalls stop either mode. Never execute returned commands blindly.
+
+**Manual handoff** applies without `--auto-core`. Read `handoff` after
+`score` or `fail` and on resume.
 
 * Two stalled batches trigger `fresh_executor`. End the old executor's turn.
   Start a clean host session from the saved packet and pinned files only.

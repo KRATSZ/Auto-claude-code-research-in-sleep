@@ -213,7 +213,7 @@ print(json.dumps({'accuracy': sum(a == b for a, b in zip(y, p))/len(y)}))
 
 
 @pytest.fixture
-def search(tmp_path):
+def search(tmp_path, request):
     if os.name != "posix":
         pytest.skip("worktree controller uses POSIX file locks")
     repo, wiki, evaluator, state = [tmp_path / name for name in ("repo", "wiki", "eval", "round")]
@@ -252,23 +252,29 @@ Path(out).write_text(str(int(value) + int(seed)))
         baseline={"x": 4}, direction="maximize", primary_metric="x", minimum_improvement=1, timeout_seconds=8,
         confirmation=dict(incumbent=old, seeds=[10, 11, 12], search_seeds=[0], runner="run.py")))
     pin = call("eval_contract", "freeze", evaluator)
+    options = getattr(request, "param", [])
+    if "--auto-core" in options:
+        (tmp_path / ".aris").mkdir()
+        dump(tmp_path / ".aris/reviewer.json", dict(backend="claude-code", model="claude-opus-5-5"))
+        options = [*options, "--project", tmp_path]
     call("tree_search", "init", state, "--id", "one", "--repo", repo, "--wiki", wiki, "--probe", probe,
          "--spec", spec, "--review", review, "--evaluator", evaluator, "--expect-sha256", pin,
-         "--budget", 9, "--session", "initial", "--model", "gpt-6")
+         "--budget", 9, "--session", "initial", "--model", "gpt-6", *options)
 
     def draft(name, session="initial", expected=0):
         output = call("tree_search", "draft", state, "--route", name, "--session", session,
                       "--hypothesis", "Test a rule", "--change", "Replace value", expected=expected)
         return json.loads(output) if not expected else None
 
-    def submit(node, value, observed=None):
+    def submit(node, value, observed=None, tokens=None):
         path = Path(node["worktree"])
         (path / "value").write_text(str(value))
         git(path, "commit", "-qam", "try method", "--allow-empty")
         prediction = tmp_path / (node["node_id"] + ".txt")
         prediction.write_text(str(value if observed is None else observed))
         return json.loads(call("tree_search", "score", state, node["node_id"],
-                               "--log", prediction, "--artifact", prediction))
+                               "--log", prediction, "--artifact", prediction,
+                               *(["--generated-tokens", tokens] if tokens is not None else [])))
     return state, wiki, draft, submit
 
 
@@ -343,3 +349,93 @@ def test_stall_transfers_once_then_requires_an_independent_review(search, tmp_pa
     tree = json.loads(call("tree_search", "close", state))
     assert tree["budget"] == 9 and len(tree["nodes"]) == 5 and len(tree["handoffs"]) == 2
     assert not (state / "confirmation").exists()
+
+
+def test_wave_efficiency_and_execution_failures(search, tmp_path):
+    state, wiki, draft, submit = search
+    a, b = draft("a"), draft("b")
+
+    def record(node, tokens, value=None):
+        wd = Path(node["worktree"])
+        log = tmp_path / (node["node_id"] + ".log")
+        log.write_text(str(value) if value is not None else "worker error")
+        args = [state, node["node_id"], "--log", log, "--generated-tokens", tokens]
+        if value is None:
+            return json.loads(call("tree_search", "fail", *args))
+        (wd / "value").write_text(str(value))
+        git(wd, "commit", "-qam", "score")
+        return json.loads(call("tree_search", "score", *args, "--artifact", log))
+
+    assert "wave" not in record(b, 3000, 6)
+    wave = record(a, 2000, 5)["wave"]
+    assert (wave["gain"], wave["generated_tokens"], wave["gain_per_10k"]) == (2, 5000, 4)
+    assert not record(draft("c"), 0)["wave"]["execution_blocked"]
+    report = record(draft("d"), 100)
+    assert report["wave"]["execution_blocked"] and report["wave"]["gain_per_10k"] == 0
+    assert report["handoff"]["action"] == "fresh_executor"
+    call("tree_search", "handoff", state, "--session", "new", "--model", "gpt-6")
+    reset = submit(draft("e", "new"), 7)
+    assert not reset["wave"]["execution_blocked"]
+    assert reset["wave"]["generated_tokens"] is reset["wave"]["gain_per_10k"] is None
+
+
+@pytest.mark.parametrize("search", [["--min-gain-per-10k", 2]], indirect=True)
+def test_slow_gain_keeps_the_best_result(search):
+    state, wiki, draft, submit = search
+    assert submit(draft("a"), 5, tokens=10000)["wave"]["gain_per_10k"] == 1
+    assert submit(draft("b"), 6, tokens=10000)["handoff"]["action"] == "fresh_executor"
+    assert load(state / "tree.json")["best_score"] == 6
+
+
+@pytest.mark.parametrize("search", [["--auto-core", "value"]], indirect=True)
+def test_automatic_recovery_requires_fresh_evidence(search, tmp_path, monkeypatch):
+    state, wiki, draft, submit = search
+    fake = tmp_path / "codex"
+    fake.write_text(f"""#!/usr/bin/env python3
+import sys, json, os
+assert '--ephemeral' in sys.argv and 'resume' not in sys.argv
+assert 'CODEX_THREAD_ID' not in os.environ
+prompt = sys.stdin.read()
+assert 'Test a rule' not in prompt and 'Replace value' not in prompt
+assert '"value": "4"' in prompt
+answer = dict(recommendation='Try a new representation',test='Compare paired results',
+              candidate='new code',reviewed={{'value': '4'}})
+mode = os.getenv('BAD_REPLY')
+if mode == 'partial': answer['reviewed']={{}}
+if mode == 'blank': answer['candidate']='  '
+if mode == 'crash': sys.exit(1)
+print(json.dumps(dict(type='thread.started',thread_id=os.getenv('IDENTITY','new'))))
+print(json.dumps(dict(type='item.completed',item=dict(type='agent_message',text=json.dumps(answer)))))
+print(json.dumps(dict(type='turn.completed',usage=dict(input_tokens=300,output_tokens=None if mode == "no-usage" else 23,reasoning_output_tokens=9))))
+""")
+    fake.chmod(0o755)
+    monkeypatch.setenv("ARIS_CODEX_BIN", str(fake))
+    monkeypatch.setenv("CODEX_THREAD_ID", "initial")
+    submit(draft("a"), 3)
+    b = draft("b")
+    monkeypatch.setenv("IDENTITY", "initial")
+    wd = Path(b["worktree"])
+    (wd / "value").write_text("2")
+    git(wd, "commit", "-qam", "test")
+    call("tree_search", "score", state, b["node_id"], "--artifact", wd / "value",
+         "--log", wd / "value", expected=2)
+    assert load(state / "tree.json")["handoff"]["action"] == "fresh_executor"
+    draft("blocked", expected=2)
+    monkeypatch.delenv("IDENTITY")
+    for mode in ("partial", "blank", "crash", "no-usage"):
+        monkeypatch.setenv("BAD_REPLY", mode)
+        call("tree_search", "recover", state, expected=2)
+    monkeypatch.delenv("BAD_REPLY")
+    out = json.loads(call("tree_search", "recover", state))
+    assert out["session"] == "new" and out["generated_tokens"] == 23
+    assert out["trace_sha256"] == sha(Path(out["trace"]))
+    draft("blocked", expected=2)
+    trace = Path(out["trace"])
+    original = trace.read_bytes()
+    trace.write_text("{}")
+    draft("tampered", "new", expected=2)
+    trace.write_bytes(original)
+    wave = submit(draft("recovered", "new"), 5, tokens=0)["wave"]
+    assert wave["gain"] == 1 and wave["generated_tokens"] == 23
+    trace.unlink()
+    call("tree_search", "close", state, expected=2)

@@ -298,6 +298,13 @@ class ReviewContractRegressionTests(unittest.TestCase):
              mock.patch.object(MODULE.subprocess, "run", return_value=_completed_process(json.dumps(event))):
             return MODULE.run_claude_review("review", **kwargs)
 
+    def test_async_review_keeps_output_usage(self) -> None:
+        event = _result_event()
+        event["usage"] = {"input_tokens": 400, "output_tokens": 32}
+        payload, error = self._run(event)
+        self.assertIsNone(error)
+        self.assertEqual(MODULE.serialize_job({"result": payload})["outputTokens"], 32)
+
     def test_requested_alias_is_separate_from_reported_model(self) -> None:
         event = _result_event()
         event.pop("model")
